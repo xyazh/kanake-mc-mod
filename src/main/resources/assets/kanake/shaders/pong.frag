@@ -2,6 +2,7 @@
 
 uniform sampler2D tex0;
 uniform vec2 wh;
+uniform float radius;
 varying vec2 texCoords;
 varying vec4 color;
 
@@ -14,11 +15,12 @@ void main() {
     vec2 halfTexel = vec2(0.5) / wh;
     vec2 uvMin = halfTexel;
     vec2 uvMax = vec2(1.0) - halfTexel;
+    vec2 offset = vec2(3.0 * radius);
     vec2 pixTex = texCoords * wh;
-    vec2 lu = clamp((pixTex + vec2(3.0,3.0))/wh, uvMin, uvMax);
-    vec2 ru = clamp((pixTex + vec2(3.0,-3.0))/wh, uvMin, uvMax);
-    vec2 ld = clamp((pixTex + vec2(-3.0,3.0))/wh, uvMin, uvMax);
-    vec2 rd = clamp((pixTex + vec2(-3.0,-3.0))/wh, uvMin, uvMax);
+    vec2 lu = clamp((pixTex + vec2(offset.x, offset.y))/wh, uvMin, uvMax);
+    vec2 ru = clamp((pixTex + vec2(offset.x, -offset.y))/wh, uvMin, uvMax);
+    vec2 ld = clamp((pixTex + vec2(-offset.x, offset.y))/wh, uvMin, uvMax);
+    vec2 rd = clamp((pixTex + vec2(-offset.x, -offset.y))/wh, uvMin, uvMax);
     vec2 ccUv = clamp(texCoords, uvMin, uvMax);
     vec4 c1 = texture2D(tex0,lu);
     vec4 c2 = texture2D(tex0,ru);

@@ -23,6 +23,7 @@ import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.client.event.RenderGameOverlayEvent;
+import net.minecraftforge.client.event.RenderHandEvent;
 import net.minecraftforge.client.event.RenderWorldLastEvent;
 import net.minecraftforge.client.event.TextureStitchEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -41,6 +42,7 @@ import org.lwjgl.opengl.GL30;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.nio.ByteBuffer;
+import java.nio.FloatBuffer;
 import java.nio.IntBuffer;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -51,11 +53,10 @@ import java.util.Iterator;
 public class RenderEvent {
     public static final ArrayList<Runnable> POST_RENDER_TASKS = new ArrayList<>();
     public static final ArrayDeque<SimpleParticle> PARTICLES = new ArrayDeque<>();
-    public static FramebufferExample SCREEN_FBO = null;
-    public static FramebufferExample EFFECT_FBO = null;
     public static FramebufferExample LIGHT_FBO = null;
     public static FramebufferExample PONG_FBO = null;
     public static FramebufferExample MAGIC_FBO = null;
+    public static FramebufferExample HAND_MASK_FBO = null;
     public static Shader EFFECT_SHADER = null;
     public static Shader WINDOW_SHADER = null;
     public static Shader PONG_SHADER = null;
@@ -64,29 +65,41 @@ public class RenderEvent {
     private static float lastParticlePartialTicks = 0.0f;
     private static boolean hasLastParticlePartialTicks = false;
 
-    // OptiFine 光影下，世界的最终画像是通过 composite 阶段生成的，会覆盖
-    // RenderWorldLastEvent 中绘制的任何内容。因此泛光纹理先缓存在这里，
-    // 等到 HUD 阶段（世界最终合成之后）再以加法混合叠加到屏幕上。
+    // 离屏魔法层（offscreen/auto）：世界渲染阶段只画到 MAGIC_FBO，HUD 阶段
+    // 再合成到最终画面；泛光纹理也缓存在这里。
     private static FramebufferExample pendingBloom = null;
-    // 离屏魔法层（模式 offscreen/auto）：世界渲染阶段只画到这里，HUD 阶段
-    // 再以正常 alpha 混合合成到最终画面，完全绕过 OptiFine 的光影管线。
     private static FramebufferExample pendingMagicLayer = null;
     private static long pendingBloomSetTime = 0L;
     private static final long PENDING_BLOOM_TTL_MS = 500L;
     private static boolean loggedDepthCopyFailure = false;
     private static boolean loggedModeSelection = false;
+    private static boolean offscreenMagicFailed = false;
+    private static boolean loggedOffscreenFailure = false;
+    private static boolean loggedHandDepth = false;
+    private static boolean loggedDepthDiagnostics = false;
+    private static boolean loggedHandMaskFailure = false;
 
     @SubscribeEvent
     public static void onRenderInit(TextureStitchEvent.Post event) {
-        SCREEN_FBO = new FramebufferExample(true);
-        EFFECT_FBO = new FramebufferExample(true);
         LIGHT_FBO = new FramebufferExample(false, 0.5f, GL11.GL_LINEAR);
         PONG_FBO = new FramebufferExample(false, 0.25f, GL11.GL_LINEAR);
-        MAGIC_FBO = new FramebufferExample(true);
         EFFECT_SHADER = ShaderManager.loadVMWShader("effect");
         WINDOW_SHADER = ShaderManager.loadVMWShader("window");
         PONG_SHADER = ShaderManager.loadVMWShader("pong");
-        MAGIC_SHADER = ShaderManager.loadVMWShader("magic");
+        try {
+            MAGIC_FBO = new FramebufferExample(true, true);
+            HAND_MASK_FBO = new FramebufferExample(false, 1.0f, GL11.GL_LINEAR);
+            MAGIC_SHADER = ShaderManager.loadVMWShader("magic");
+        } catch (Throwable t) {
+            MAGIC_FBO = null;
+            MAGIC_SHADER = null;
+            offscreenMagicFailed = true;
+            Kanake.logger.error("Failed to initialize the offscreen magic layer; legacy rendering will be used.", t);
+        }
+        if (MAGIC_FBO == null || MAGIC_SHADER == null || MAGIC_SHADER.getShaderId() == 0) {
+            offscreenMagicFailed = true;
+            Kanake.logger.warn("Offscreen magic layer unavailable (shader/framebuffer); legacy rendering will be used.");
+        }
         MC = Minecraft.getMinecraft();
     }
 
@@ -152,6 +165,14 @@ public class RenderEvent {
     }
 
     public static void renderParticles(float partialTicks) {
+        renderParticles(partialTicks, 0.0F);
+    }
+
+    /**
+     * 渲染粒子。additiveBrightness > 0 时在正常绘制之后再画一遍加法提亮，
+     * 用于 legacy 模式（没有泛光）时补偿魔法亮度。
+     */
+    public static void renderParticles(float partialTicks, float additiveBrightness) {
         float f = ActiveRenderInfo.getRotationX();
         float f1 = ActiveRenderInfo.getRotationZ();
         float f2 = ActiveRenderInfo.getRotationYZ();
@@ -161,10 +182,26 @@ public class RenderEvent {
         SimpleParticle.interpPosX = entityIn.lastTickPosX + (entityIn.posX - entityIn.lastTickPosX) * (double)partialTicks;
         SimpleParticle.interpPosY = entityIn.lastTickPosY + (entityIn.posY - entityIn.lastTickPosY) * (double)partialTicks;
         SimpleParticle.interpPosZ = entityIn.lastTickPosZ + (entityIn.posZ - entityIn.lastTickPosZ) * (double)partialTicks;
-        Tessellator tessellator = Tessellator.getInstance();
-        BufferBuilder buffer = tessellator.getBuffer();
         boolean cullEnabled = GL11.glIsEnabled(GL11.GL_CULL_FACE);
         GlStateManager.disableCull();
+        renderParticleGeometry(entityIn, partialTicks, f, f1, f2, f3, f4, false, 0.0F);
+        if (additiveBrightness > 0.0F) {
+            renderParticleGeometry(entityIn, partialTicks, f, f1, f2, f3, f4, true,
+                    Math.min(1.0F, additiveBrightness));
+        }
+        if (cullEnabled) {
+            GlStateManager.enableCull();
+        }
+        GlStateManager.enableLighting();
+        GlStateManager.enableTexture2D();
+        GL14.glBlendColor(0.0F, 0.0F, 0.0F, 0.0F);
+    }
+
+    private static void renderParticleGeometry(EntityPlayerSP entityIn, float partialTicks,
+                                               float f, float f1, float f2, float f3, float f4,
+                                               boolean additive, float additiveBrightness) {
+        Tessellator tessellator = Tessellator.getInstance();
+        BufferBuilder buffer = tessellator.getBuffer();
         buffer.begin(7, DefaultVertexFormats.PARTICLE_POSITION_TEX_COLOR_LMAP);
         for (SimpleParticle particle : PARTICLES){
             // This is the same argument order used by vanilla ParticleManager:
@@ -174,18 +211,22 @@ public class RenderEvent {
         }
         GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
         GlStateManager.enableBlend();
-        GlStateManager.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
+        if (additive) {
+            // 加法提亮：源颜色 * constantAlpha 叠加到目标。
+            GL14.glBlendColor(0.0F, 0.0F, 0.0F, additiveBrightness);
+            GlStateManager.blendFunc(GlStateManager.SourceFactor.CONSTANT_ALPHA,
+                    GlStateManager.DestFactor.ONE);
+        } else {
+            GlStateManager.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA,
+                    GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
+        }
         GlStateManager.alphaFunc(516, 0.003921569F);
         GlStateManager.disableTexture2D();
         GlStateManager.disableLighting();
         tessellator.draw();
 
-        // Keep the lightning opaque (alpha 1.0). The bloom extraction shader
-        // compares the scene buffer with the particle-only buffer, so additive
-        // blending would make those colors differ and silently remove the
-        // glow. Normal alpha blending with opacity 1 extracts correctly.
-        GlStateManager.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA,
-                GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
+        // Keep the lightning opaque (alpha 1.0). With additive blending the
+        // lightning gets the same brightness compensation as the particles.
         buffer.begin(7, DefaultVertexFormats.PARTICLE_POSITION_TEX_COLOR_LMAP);
         WideLightningWorldRenderer.render(buffer, partialTicks);
         // Always finish the buffer, even when no lightning vertices were added.
@@ -194,12 +235,7 @@ public class RenderEvent {
         tessellator.draw();
         GlStateManager.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA,
                 GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
-
-        if (cullEnabled) {
-            GlStateManager.enableCull();
-        }
-        GlStateManager.enableLighting();
-        GlStateManager.enableTexture2D();
+        GL14.glBlendColor(0.0F, 0.0F, 0.0F, 0.0F);
     }
 
     public static void addPostRenderTask(Runnable task) {
@@ -322,24 +358,122 @@ public class RenderEvent {
         }
     }
 
+    private static boolean optifineDepthFailed = false;
+    private static Class<?> optifineShadersClassForDepth = null;
+    private static Field optifineDepthTexturesField = null;
+    private static Field optifineUsedDepthBuffersField = null;
+
+    /**
+     * OptiFine 的 depthtex2 是手部深度纹理（hand depth）。光影模式下主帧
+     * 缓冲在 HUD 阶段的深度不一定包含手部（hand pass 使用自己的目标），
+     * 所以直接取 OptiFine 的手部深度纹理做逐像素比较。
+     */
+    private static int getOptiFineHandDepthTexture() {
+        if (optifineDepthFailed) {
+            return 0;
+        }
+        try {
+            if (optifineShadersClassForDepth == null) {
+                optifineShadersClassForDepth = Class.forName("net.optifine.shaders.Shaders");
+                optifineDepthTexturesField = optifineShadersClassForDepth.getDeclaredField("dfbDepthTextures");
+                optifineDepthTexturesField.setAccessible(true);
+                optifineUsedDepthBuffersField = optifineShadersClassForDepth.getDeclaredField("usedDepthBuffers");
+                optifineUsedDepthBuffersField.setAccessible(true);
+            }
+            IntBuffer textures = (IntBuffer) optifineDepthTexturesField.get(null);
+            if (textures == null || textures.limit() <= 2) {
+                return 0;
+            }
+            int texture = textures.get(2);
+            return texture > 0 ? texture : 0;
+        } catch (Throwable t) {
+            optifineDepthFailed = true;
+            return 0;
+        }
+    }
+
+    /**
+     * 手部渲染前复制一份“没有手部的世界颜色”。HUD 阶段把它与主画面
+     * 比较，颜色发生变化的像素就是手部/手持物品覆盖的区域，用作遮罩。
+     */
+    @SubscribeEvent
+    public static void onRenderHand(RenderHandEvent event) {
+        if (isOptiFineShadersActive() || HAND_MASK_FBO == null) {
+            return;
+        }
+        try {
+            HAND_MASK_FBO.copyColorFrom(GL11.glGetInteger(GL30.GL_FRAMEBUFFER_BINDING));
+        } catch (Throwable t) {
+            if (!loggedHandMaskFailure) {
+                loggedHandMaskFailure = true;
+                Kanake.logger.error("Failed to copy the pre-hand scene for the hand mask.", t);
+            }
+        }
+    }
+
     /**
      * 是否使用离屏魔法层：
      * legacy    永远不用（保持原来的世界内绘制）；
      * offscreen 永远使用；
-     * auto      只在 OptiFine 光影开启时使用，非光影下保留原有渲染方式。
+     * auto      优先使用离屏层，初始化/运行时失败时通过 offscreenMagicFailed 回退 legacy。
      */
     private static boolean useOffscreenMagicLayer() {
+        if (offscreenMagicFailed) {
+            return false;
+        }
         String mode = ConfigLoader.magicRenderMode;
-        if (mode == null) {
+        if (mode == null || "legacy".equalsIgnoreCase(mode)) {
             return false;
         }
-        if ("legacy".equalsIgnoreCase(mode)) {
-            return false;
+        // offscreen 与 auto 都优先使用离屏层。auto 在初始化或运行时失败时
+        // 会通过 offscreenMagicFailed 自动回退到 legacy。
+        return true;
+    }
+
+    private static float getLegacyBrightness() {
+        float brightness = ConfigLoader.magicBrightness;
+        if (ConfigLoader.brightenWhenNoBloom) {
+            brightness *= ConfigLoader.noBloomBrightness;
         }
-        if ("offscreen".equalsIgnoreCase(mode)) {
-            return true;
+        return brightness;
+    }
+
+    private static float getOffscreenBrightness() {
+        float brightness = ConfigLoader.magicBrightness;
+        if (!ConfigLoader.bloomEnabled && ConfigLoader.brightenWhenNoBloom) {
+            brightness *= ConfigLoader.noBloomBrightness;
         }
-        return isOptiFineShadersActive();
+        return brightness;
+    }
+
+    /**
+     * 离屏魔法层：把粒子渲染到 MAGIC_FBO（复制世界深度），并可选生成泛光。
+     */
+    private static void renderOffscreenMagic(float partialTicks, int previousFramebuffer) {
+        MAGIC_FBO.renderToFramebufferStart();
+        // 复制当前世界的深度，让粒子被地形/建筑正常遮挡。
+        boolean depthCopied = MAGIC_FBO.copyDepthFrom(previousFramebuffer);
+        if (!depthCopied && !loggedDepthCopyFailure) {
+            loggedDepthCopyFailure = true;
+            Kanake.logger.warn("Magic layer depth copy failed (MSAA source or incompatible framebuffer); "
+                    + "magic effects will not be occluded by world geometry.");
+        }
+        // 离屏渲染期间临时关闭 OptiFine 的世界渲染状态与 gbuffers program，
+        // 避免 Tessellator 绘制被光影 program 处理（会把颜色压暗/染色）。
+        OptiFineBypassState bypass = beginOptiFineBypass();
+        try {
+            RenderEvent.foreachPostRenderTask(true);
+            RenderEvent.renderParticles(partialTicks);
+        } finally {
+            endOptiFineBypass(bypass);
+            MAGIC_FBO.renderToFramebufferEnd();
+        }
+        pendingMagicLayer = MAGIC_FBO;
+        pendingBloom = (ConfigLoader.bloomEnabled && EFFECT_SHADER != null
+                && EFFECT_SHADER.getShaderId() != 0 && PONG_SHADER != null
+                && PONG_SHADER.getShaderId() != 0)
+                ? renderBloomFrame(MAGIC_FBO) : null;
+        pendingBloomSetTime = System.currentTimeMillis();
     }
 
     @SubscribeEvent
@@ -347,12 +481,8 @@ public class RenderEvent {
         if (MC == null || MC.world == null) {
             return;
         }
-        if (SCREEN_FBO == null || EFFECT_FBO == null || LIGHT_FBO == null || PONG_FBO == null
-                || EFFECT_SHADER == null || WINDOW_SHADER == null || PONG_SHADER == null) {
-            return;
-        }
 
-        // 记录进入泛光管线前的 GL 状态。OptiFine 光影模式会把当前的 shader
+        // 记录进入渲染管线前的 GL 状态。OptiFine 光影模式会把当前的 shader
         // program 和帧缓冲换成自己的，渲染结束后必须恢复，否则云、手部和
         // HUD 等后续渲染阶段会得到错误的 GL 状态。
         int previousProgram = GL11.glGetInteger(GL20.GL_CURRENT_PROGRAM);
@@ -394,64 +524,69 @@ public class RenderEvent {
             }
 
             if (offscreenMagic) {
-                // 离屏魔法层：粒子不画进世界，避免进入 OptiFine 的
-                // gbuffers/composite 管线（那会造成色调改变/反色/纯黑/透明/丢泛光）。
-                MAGIC_FBO.renderToFramebufferStart();
-                // 复制当前世界的深度，让粒子被地形/建筑正常遮挡。
-                // 源缓冲如果是 MSAA，深度 blit 会失败，此时退化为无遮挡。
-                boolean depthCopied = MAGIC_FBO.copyDepthFrom(previousFramebuffer);
-                if (!depthCopied && !loggedDepthCopyFailure) {
-                    loggedDepthCopyFailure = true;
-                    Kanake.logger.warn("Magic layer depth copy failed (MSAA source or incompatible framebuffer); "
-                            + "magic effects will not be occluded by world geometry.");
-                }
-                // 离屏渲染期间临时关闭 OptiFine 的世界渲染状态与 gbuffers program，
-                // 避免 Tessellator 绘制被光影 program 处理（会把颜色压暗/染色）。
-                OptiFineBypassState bypass = beginOptiFineBypass();
                 try {
-                    RenderEvent.foreachPostRenderTask(true);
-                    RenderEvent.renderParticles(event.getPartialTicks());
-                } finally {
-                    endOptiFineBypass(bypass);
-                    MAGIC_FBO.renderToFramebufferEnd();
+                    renderOffscreenMagic(event.getPartialTicks(), previousFramebuffer);
+                    return;
+                } catch (Throwable t) {
+                    offscreenMagicFailed = true;
+                    if (!loggedOffscreenFailure) {
+                        loggedOffscreenFailure = true;
+                        Kanake.logger.error("Offscreen magic rendering failed; falling back to legacy rendering.", t);
+                    }
+                    // 确保回到世界帧缓冲，再执行回退绘制
+                    OpenGlHelper.glBindFramebuffer(OpenGlHelper.GL_FRAMEBUFFER, previousFramebuffer);
                 }
-
-                pendingMagicLayer = MAGIC_FBO;
-                pendingBloom = renderBloomFrame(MAGIC_FBO, false);
-                pendingBloomSetTime = System.currentTimeMillis();
-                return;
             }
 
-            // legacy：保持原来的世界内绘制方式
-            RenderEvent.foreachPostRenderTask(false);
-            RenderEvent.renderParticles(event.getPartialTicks());
-
-            // 屏幕缓冲只在“能正确读取当前绑定帧缓冲”时才有意义。blit 失败
-            // 时（例如某些驱动组合）目标纹理保持未初始化状态，因此退化为
-            // 只从粒子缓冲提取，绝不把错误的屏幕内容当作光源。
-            // 光影下屏幕内容会被 composite 覆盖，也不需要比较。
-            boolean compareWithScreen = !optifineShaders && SCREEN_FBO.copyBindBufferChecked();
-
-            //再渲染到单独帧缓冲，用于求取单独能看见的光源
-            EFFECT_FBO.renderToFramebufferStart();
+            // legacy（以及 offscreen 失败回退）：直接把魔法绘制到世界。
+            // 不再生成/叠加泛光；没有泛光带来的亮度缺失由加法提亮补偿。
             RenderEvent.foreachPostRenderTask(true);
-            RenderEvent.renderParticles(event.getPartialTicks());
-            EFFECT_FBO.renderToFramebufferEnd();
-
-            FramebufferExample bloom = renderBloomFrame(EFFECT_FBO, compareWithScreen);
-
-            if (optifineShaders) {
-                // 缓存到 HUD 阶段叠加，避免被 OptiFine 的 composite 覆盖
-                pendingBloom = bloom;
-                pendingBloomSetTime = System.currentTimeMillis();
-                return;
-            }
-
-            // 非光影模式直接以加法混合叠加到当前画面
-            drawBloomToScreen(bloom, 1.0F,
-                    previousViewport.get(0), previousViewport.get(1),
-                    previousViewport.get(2), previousViewport.get(3));
+            float legacyBrightness = getLegacyBrightness();
+            RenderEvent.renderParticles(event.getPartialTicks(),
+                    Math.max(0.0F, legacyBrightness - 1.0F));
         } finally {
+            // 同步 GlStateManager 缓存到进入时状态，避免下一帧云层/天空渲染
+            // 因缓存与真实 GL 状态不一致而跳过必要的状态设置。
+            GlStateManager.setActiveTexture(activeTextureUnit);
+            if (blendWasEnabled) {
+                GlStateManager.enableBlend();
+            } else {
+                GlStateManager.disableBlend();
+            }
+            GlStateManager.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA,
+                    GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
+            if (depthWasEnabled) {
+                GlStateManager.enableDepth();
+            } else {
+                GlStateManager.disableDepth();
+            }
+            GlStateManager.depthMask(depthMaskWasEnabled);
+            if (cullWasEnabled) {
+                GlStateManager.enableCull();
+            } else {
+                GlStateManager.disableCull();
+            }
+            if (lightingWasEnabled) {
+                GlStateManager.enableLighting();
+            } else {
+                GlStateManager.disableLighting();
+            }
+            if (textureWasEnabled) {
+                GlStateManager.enableTexture2D();
+            } else {
+                GlStateManager.disableTexture2D();
+            }
+            GlStateManager.alphaFunc(alphaTestFunc, alphaTestRef);
+            if (alphaTestWasEnabled) {
+                GlStateManager.enableAlpha();
+            } else {
+                GlStateManager.disableAlpha();
+            }
+            GlStateManager.colorMask(previousColorMask.get(0) != 0, previousColorMask.get(1) != 0,
+                    previousColorMask.get(2) != 0, previousColorMask.get(3) != 0);
+            GlStateManager.viewport(previousViewport.get(0), previousViewport.get(1),
+                    previousViewport.get(2), previousViewport.get(3));
+
             // 恢复为渲染世界结束时 vanilla / OptiFine 期望的 GL 状态。
             // 这里直接使用原生 GL 调用，保证即使 GlStateManager 的缓存在
             // OptiFine 下不同步，真实状态也能被正确还原。
@@ -501,29 +636,40 @@ public class RenderEvent {
             }
             resetActiveTextures();
             GlStateManager.setActiveTexture(activeTextureUnit);
+
+            // 清除离屏渲染可能残留的固定管线状态。特别是 GL_COLOR_MATERIAL
+            // 会让后续云层/天气的顶点颜色被材质/光照覆盖，导致云层不随天色变暗。
+            GlStateManager.disableColorMaterial();
+            GlStateManager.disableRescaleNormal();
+            GlStateManager.disableNormalize();
+            GlStateManager.disableColorLogic();
+            GL11.glDisable(GL11.GL_COLOR_MATERIAL);
+            GL11.glDisable(GL11.GL_TEXTURE_GEN_S);
+            GL11.glDisable(GL11.GL_TEXTURE_GEN_T);
+            GL11.glDisable(GL12.GL_RESCALE_NORMAL);
+            GL11.glDisable(GL11.GL_NORMALIZE);
+            GL11.glDisable(GL13.GL_SAMPLE_ALPHA_TO_COVERAGE);
+            GL11.glDisable(GL11.GL_COLOR_LOGIC_OP);
+            GL11.glDisable(GL11.GL_STENCIL_TEST);
+            GL14.glBlendColor(0.0F, 0.0F, 0.0F, 0.0F);
+            GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
+            GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         }
     }
 
     /**
-     * 从粒子源帧缓冲（EFFECT_FBO 或 MAGIC_FBO）提取并模糊出泛光纹理。
-     * compareWithScreen 为 false 时只按粒子自身颜色提取。
+     * 从 MAGIC_FBO（离屏魔法层）提取并模糊出泛光纹理。
      */
-    private static FramebufferExample renderBloomFrame(FramebufferExample particleSource,
-                                                       boolean compareWithScreen) {
+    private static FramebufferExample renderBloomFrame(FramebufferExample particleSource) {
         GlStateManager.setActiveTexture(GL13.GL_TEXTURE0);
         GlStateManager.enableTexture2D();
         particleSource.bindFramebufferTexture();
         GL13.glActiveTexture(GL13.GL_TEXTURE0);
         GL11.glBindTexture(GL11.GL_TEXTURE_2D, particleSource.getFramebufferTexture());
-        GlStateManager.setActiveTexture(GL13.GL_TEXTURE1);
-        GlStateManager.enableTexture2D();
-        SCREEN_FBO.bindFramebufferTexture();
 
         GlStateManager.disableCull();
         EFFECT_SHADER.use();
         EFFECT_SHADER.uniform1i("tex0", 0);
-        EFFECT_SHADER.uniform1i("tex1", 1);
-        EFFECT_SHADER.boolean1b("useScreen", compareWithScreen);
 
         LIGHT_FBO.renderToFramebufferStart();
         GlStateManager.viewport(0, 0, LIGHT_FBO.realWidth, LIGHT_FBO.realHeight);
@@ -538,7 +684,8 @@ public class RenderEvent {
      * 把泛光纹理以纯加法混合叠回当前帧缓冲。只绘制泛光本身，
      * 绝不重新输出屏幕内容。
      */
-    private static void drawBloomToScreen(FramebufferExample bloom, float intensity,
+    private static void drawBloomToScreen(FramebufferExample bloom, FramebufferExample depthSource,
+                                          int sceneTexture, float intensity,
                                           int viewportX, int viewportY,
                                           int viewportWidth, int viewportHeight) {
         // 保存所有固定管线状态。第一人称手部/物品渲染可能留下 alpha test、
@@ -555,6 +702,37 @@ public class RenderEvent {
             GL13.glActiveTexture(GL13.GL_TEXTURE0);
             GL11.glBindTexture(GL11.GL_TEXTURE_2D, bloom.getFramebufferTexture());
 
+            // 深度纹理（MAGIC_FBO 的深度），用于 gl_FragDepth 与主画面深度
+            // （手部/手持物品）比较。
+            int depthTexture = depthSource != null ? depthSource.getDepthTexture() : 0;
+            if (depthTexture < 0) {
+                depthTexture = 0;
+            }
+            GlStateManager.setActiveTexture(GL13.GL_TEXTURE1);
+            GlStateManager.enableTexture2D();
+            GlStateManager.bindTexture(depthTexture);
+            GL13.glActiveTexture(GL13.GL_TEXTURE1);
+            GL11.glBindTexture(GL11.GL_TEXTURE_2D, depthTexture);
+
+            int handDepthTexture = getOptiFineHandDepthTexture();
+            if (handDepthTexture < 0) {
+                handDepthTexture = 0;
+            }
+            boolean useHandMask = !isOptiFineShadersActive() && HAND_MASK_FBO != null
+                    && HAND_MASK_FBO.getFramebufferTexture() > 0 && sceneTexture > 0;
+            int handTexture = useHandMask ? HAND_MASK_FBO.getFramebufferTexture() : handDepthTexture;
+            GlStateManager.setActiveTexture(GL13.GL_TEXTURE2);
+            GlStateManager.enableTexture2D();
+            GlStateManager.bindTexture(handTexture);
+            GL13.glActiveTexture(GL13.GL_TEXTURE2);
+            GL11.glBindTexture(GL11.GL_TEXTURE_2D, handTexture);
+            GlStateManager.setActiveTexture(GL13.GL_TEXTURE3);
+            GlStateManager.enableTexture2D();
+            GlStateManager.bindTexture(sceneTexture);
+            GL13.glActiveTexture(GL13.GL_TEXTURE3);
+            GL11.glBindTexture(GL11.GL_TEXTURE_2D, sceneTexture);
+            GlStateManager.setActiveTexture(GL13.GL_TEXTURE0);
+
             // 第一人称手部/物品渲染会改变大量固定管线状态。window.frag 输出
             // alpha=0，只要 alpha test 或 sample-alpha-to-coverage 仍然启用，
             // 整个四边形就会被丢弃；blend equation 被改成减法时加法泛光同样
@@ -564,7 +742,10 @@ public class RenderEvent {
             GL11.glDisable(GL11.GL_COLOR_LOGIC_OP);
             GL11.glDisable(GL11.GL_STENCIL_TEST);
             GL11.glDisable(GL11.GL_SCISSOR_TEST);
-            GL11.glDisable(GL11.GL_DEPTH_TEST);
+            // 启用深度测试：window.frag 写入 MAGIC_FBO 的深度，主画面对应
+            // 像素的深度包含第一人称手部/手持物品，从而遮挡泛光。
+            GL11.glEnable(GL11.GL_DEPTH_TEST);
+            GL11.glDepthFunc(GL11.GL_LEQUAL);
             GL11.glDisable(GL11.GL_CULL_FACE);
             GL11.glDisable(GL11.GL_LIGHTING);
             GL11.glDisable(GL11.GL_FOG);
@@ -582,6 +763,12 @@ public class RenderEvent {
 
             WINDOW_SHADER.use();
             WINDOW_SHADER.uniform1i("tex0", 0);
+            WINDOW_SHADER.uniform1i("depthTex", 1);
+            WINDOW_SHADER.uniform1i("handDepthTex", 2);
+            WINDOW_SHADER.uniform1i("handMaskTex", 2);
+            WINDOW_SHADER.uniform1i("sceneTex", 3);
+            WINDOW_SHADER.uniform1i("useHandDepth", useHandMask ? 0 : (handDepthTexture > 0 ? 1 : 0));
+            WINDOW_SHADER.uniform1i("useHandMask", useHandMask ? 1 : 0);
             WINDOW_SHADER.uniform1f("intensity", intensity);
 
             GlStateManager.viewport(viewportX, viewportY, viewportWidth, viewportHeight);
@@ -592,6 +779,13 @@ public class RenderEvent {
             WINDOW_SHADER.release();
         } finally {
             GL11.glPopAttrib();
+            GlStateManager.setActiveTexture(GL13.GL_TEXTURE3);
+            GlStateManager.bindTexture(0);
+            GlStateManager.setActiveTexture(GL13.GL_TEXTURE2);
+            GlStateManager.bindTexture(0);
+            GlStateManager.setActiveTexture(GL13.GL_TEXTURE1);
+            GlStateManager.bindTexture(0);
+            GlStateManager.setActiveTexture(GL13.GL_TEXTURE0);
         }
     }
 
@@ -630,7 +824,8 @@ public class RenderEvent {
      * 把离屏魔法层以正常 alpha 混合叠加到当前帧缓冲。
      * 该层已经包含世界深度遮挡后的结果，背景为透明。
      */
-    private static void drawMagicLayerToScreen(FramebufferExample layer, int viewportX, int viewportY,
+    private static void drawMagicLayerToScreen(FramebufferExample layer, float brightness,
+                                               int sceneTexture, int viewportX, int viewportY,
                                                int viewportWidth, int viewportHeight) {
         GL11.glPushAttrib(GL11.GL_ALL_ATTRIB_BITS);
         try {
@@ -640,12 +835,44 @@ public class RenderEvent {
             GL13.glActiveTexture(GL13.GL_TEXTURE0);
             GL11.glBindTexture(GL11.GL_TEXTURE_2D, layer.getFramebufferTexture());
 
+            int depthTexture = layer.getDepthTexture();
+            if (depthTexture < 0) {
+                depthTexture = 0;
+            }
+            GlStateManager.setActiveTexture(GL13.GL_TEXTURE1);
+            GlStateManager.enableTexture2D();
+            GlStateManager.bindTexture(depthTexture);
+            GL13.glActiveTexture(GL13.GL_TEXTURE1);
+            GL11.glBindTexture(GL11.GL_TEXTURE_2D, depthTexture);
+
+            int handDepthTexture = getOptiFineHandDepthTexture();
+            if (handDepthTexture < 0) {
+                handDepthTexture = 0;
+            }
+            boolean useHandMask = !isOptiFineShadersActive() && HAND_MASK_FBO != null
+                    && HAND_MASK_FBO.getFramebufferTexture() > 0 && sceneTexture > 0;
+            int handTexture = useHandMask ? HAND_MASK_FBO.getFramebufferTexture() : handDepthTexture;
+            GlStateManager.setActiveTexture(GL13.GL_TEXTURE2);
+            GlStateManager.enableTexture2D();
+            GlStateManager.bindTexture(handTexture);
+            GL13.glActiveTexture(GL13.GL_TEXTURE2);
+            GL11.glBindTexture(GL11.GL_TEXTURE_2D, handTexture);
+            GlStateManager.setActiveTexture(GL13.GL_TEXTURE3);
+            GlStateManager.enableTexture2D();
+            GlStateManager.bindTexture(sceneTexture);
+            GL13.glActiveTexture(GL13.GL_TEXTURE3);
+            GL11.glBindTexture(GL11.GL_TEXTURE_2D, sceneTexture);
+            GlStateManager.setActiveTexture(GL13.GL_TEXTURE0);
+
             GL11.glDisable(GL11.GL_ALPHA_TEST);
             GL11.glDisable(GL13.GL_SAMPLE_ALPHA_TO_COVERAGE);
             GL11.glDisable(GL11.GL_COLOR_LOGIC_OP);
             GL11.glDisable(GL11.GL_STENCIL_TEST);
             GL11.glDisable(GL11.GL_SCISSOR_TEST);
-            GL11.glDisable(GL11.GL_DEPTH_TEST);
+            // 启用深度测试：magic.frag 写入 MAGIC_FBO 的深度，主画面对应
+            // 像素的深度包含第一人称手部/手持物品，从而遮挡魔法。
+            GL11.glEnable(GL11.GL_DEPTH_TEST);
+            GL11.glDepthFunc(GL11.GL_LEQUAL);
             GL11.glDisable(GL11.GL_CULL_FACE);
             GL11.glDisable(GL11.GL_LIGHTING);
             GL11.glDisable(GL11.GL_FOG);
@@ -657,18 +884,33 @@ public class RenderEvent {
             GL11.glDepthMask(false);
             GL11.glEnable(GL11.GL_BLEND);
             GL14.glBlendEquation(GL14.GL_FUNC_ADD);
-            GL14.glBlendFuncSeparate(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA,
+            GL14.glBlendFuncSeparate(GL11.GL_SRC_ALPHA,
+                    ConfigLoader.magicAdditive ? GL11.GL_ONE : GL11.GL_ONE_MINUS_SRC_ALPHA,
                     GL11.GL_ONE, GL11.GL_ONE_MINUS_SRC_ALPHA);
             GL11.glEnable(GL11.GL_TEXTURE_2D);
             GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
 
             MAGIC_SHADER.use();
             MAGIC_SHADER.uniform1i("tex0", 0);
+            MAGIC_SHADER.uniform1i("depthTex", 1);
+            MAGIC_SHADER.uniform1i("handDepthTex", 2);
+            MAGIC_SHADER.uniform1i("handMaskTex", 2);
+            MAGIC_SHADER.uniform1i("sceneTex", 3);
+            MAGIC_SHADER.uniform1i("useHandDepth", useHandMask ? 0 : (handDepthTexture > 0 ? 1 : 0));
+            MAGIC_SHADER.uniform1i("useHandMask", useHandMask ? 1 : 0);
+            MAGIC_SHADER.uniform1f("brightness", brightness);
             GlStateManager.viewport(viewportX, viewportY, viewportWidth, viewportHeight);
             drawFullscreenQuadImmediate();
             MAGIC_SHADER.release();
         } finally {
             GL11.glPopAttrib();
+            GlStateManager.setActiveTexture(GL13.GL_TEXTURE3);
+            GlStateManager.bindTexture(0);
+            GlStateManager.setActiveTexture(GL13.GL_TEXTURE2);
+            GlStateManager.bindTexture(0);
+            GlStateManager.setActiveTexture(GL13.GL_TEXTURE1);
+            GlStateManager.bindTexture(0);
+            GlStateManager.setActiveTexture(GL13.GL_TEXTURE0);
         }
     }
 
@@ -678,8 +920,10 @@ public class RenderEvent {
         PONG_SHADER.use();
         GlStateManager.setActiveTexture(GL13.GL_TEXTURE0);
         PONG_SHADER.uniform1i("tex0", 0);
+        PONG_SHADER.uniform1f("radius", ConfigLoader.bloomRadius);
+        int iterations = Math.max(1, Math.min(16, ConfigLoader.bloomIterations));
         FramebufferExample result = fboPing;
-        for(int i = 0;i < 10;i++){
+        for(int i = 0;i < iterations;i++){
             int owner = i % 2;
             int target = 1 - owner;
             fbo[owner].bindFramebufferTexture();
@@ -695,6 +939,16 @@ public class RenderEvent {
         return result;
     }
 
+    private static float readDepth(int framebuffer, int x, int y) {
+        if (framebuffer < 0) {
+            return -1.0F;
+        }
+        FloatBuffer buffer = BufferUtils.createFloatBuffer(1);
+        OpenGlHelper.glBindFramebuffer(OpenGlHelper.GL_FRAMEBUFFER, framebuffer);
+        GL11.glReadPixels(x, y, 1, 1, GL11.GL_DEPTH_COMPONENT, GL11.GL_FLOAT, buffer);
+        return buffer.get(0);
+    }
+
     /**
      * 在世界渲染完成、HUD 元素绘制之前（Pre(ALL)）合成：
      *   - 离屏魔法层以正常 alpha 混合合成（完全绕过光影）；
@@ -706,6 +960,23 @@ public class RenderEvent {
     public static void onRenderOverlay(RenderGameOverlayEvent.Pre event) {
         if (event.getType() != RenderGameOverlayEvent.ElementType.ALL) {
             return;
+        }
+        if (!loggedHandDepth) {
+            loggedHandDepth = true;
+            Kanake.logger.info("OptiFine hand depth texture: " + getOptiFineHandDepthTexture()
+                    + ", depthtex2 support: " + (getOptiFineHandDepthTexture() > 0));
+        }
+        if (!loggedDepthDiagnostics) {
+            loggedDepthDiagnostics = true;
+            int currentFbo = GL11.glGetInteger(GL30.GL_FRAMEBUFFER_BINDING);
+            int vanillaFbo = MC.getFramebuffer() != null ? MC.getFramebuffer().framebufferObject : -1;
+            float currentBottom = readDepth(currentFbo, MC.displayWidth / 2, 10);
+            float currentCenter = readDepth(currentFbo, MC.displayWidth / 2, MC.displayHeight / 2);
+            float vanillaBottom = readDepth(vanillaFbo, MC.displayWidth / 2, 10);
+            OpenGlHelper.glBindFramebuffer(OpenGlHelper.GL_FRAMEBUFFER, currentFbo);
+            Kanake.logger.info("Depth diagnostics: currentFbo=" + currentFbo + ", vanillaFbo=" + vanillaFbo
+                    + ", currentBottom=" + currentBottom + ", currentCenter=" + currentCenter
+                    + ", vanillaBottom=" + vanillaBottom);
         }
         FramebufferExample magic = pendingMagicLayer;
         FramebufferExample bloom = pendingBloom;
@@ -759,25 +1030,24 @@ public class RenderEvent {
         GlStateManager.depthMask(true);
 
         try {
-            // 显式绑定主帧缓冲。第一人称手部（以及 OptiFine 的手部 pass）
-            // 可能留下它自己的渲染目标，如果继续画到“当前绑定”，合成
-            // 就会落到错误的缓冲里，表现为手持物品时泛光消失。
+            // 优先使用当前绑定的帧缓冲。HUD 阶段 OptiFine 可能把最终画面绑定在
+            // 它自己的目标上，这个目标的深度才包含第一人称手部/手持物品；如果
+            // 强行切换到 vanilla framebuffer，深度测试会失效。
+            int currentFramebuffer = GL11.glGetInteger(GL30.GL_FRAMEBUFFER_BINDING);
             int targetWidth = MC.displayWidth;
             int targetHeight = MC.displayHeight;
             net.minecraft.client.shader.Framebuffer targetFramebuffer = MC.getFramebuffer();
-            if (targetFramebuffer != null && targetFramebuffer.framebufferObject >= 0) {
+            if (currentFramebuffer == 0 && targetFramebuffer != null && targetFramebuffer.framebufferObject >= 0) {
                 targetFramebuffer.bindFramebuffer(true);
                 targetWidth = targetFramebuffer.framebufferWidth;
                 targetHeight = targetFramebuffer.framebufferHeight;
             }
+            int sceneTexture = targetFramebuffer != null ? targetFramebuffer.framebufferTexture : 0;
             if (magic != null) {
-                drawMagicLayerToScreen(magic, 0, 0, targetWidth, targetHeight);
+                drawMagicLayerToScreen(magic, getOffscreenBrightness(), sceneTexture, 0, 0, targetWidth, targetHeight);
             }
             if (bloom != null) {
-                // 离屏魔法层已经绕过光影，泛光使用完整强度；
-                // legacy 光影模式降低强度，避免与光影 bloom 叠加过曝。
-                drawBloomToScreen(bloom, magic != null ? 1.0F : 0.8F,
-                        0, 0, targetWidth, targetHeight);
+                drawBloomToScreen(bloom, magic, sceneTexture, ConfigLoader.bloomIntensity, 0, 0, targetWidth, targetHeight);
             }
         } finally {
             OpenGlHelper.glBindFramebuffer(OpenGlHelper.GL_FRAMEBUFFER, previousFramebuffer);
@@ -829,15 +1099,46 @@ public class RenderEvent {
                 GL11.glDisable(GL11.GL_SCISSOR_TEST);
             }
             GlStateManager.setActiveTexture(activeTextureUnit);
+            resetActiveTextures();
+            GlStateManager.setActiveTexture(GL13.GL_TEXTURE0);
+            GlStateManager.bindTexture(previousTexture);
+            GlStateManager.setActiveTexture(activeTextureUnit);
+
+            // HUD 合成后恢复可能影响下一帧云层/天气渲染的固定管线状态。
+            GlStateManager.disableColorMaterial();
+            GlStateManager.disableRescaleNormal();
+            GlStateManager.disableNormalize();
+            GlStateManager.disableColorLogic();
+            GL11.glDisable(GL11.GL_COLOR_MATERIAL);
+            GL11.glDisable(GL11.GL_TEXTURE_GEN_S);
+            GL11.glDisable(GL11.GL_TEXTURE_GEN_T);
+            GL11.glDisable(GL12.GL_RESCALE_NORMAL);
+            GL11.glDisable(GL11.GL_NORMALIZE);
+            GL11.glDisable(GL13.GL_SAMPLE_ALPHA_TO_COVERAGE);
+            GL11.glDisable(GL11.GL_COLOR_LOGIC_OP);
+            GL11.glDisable(GL11.GL_STENCIL_TEST);
+            GL14.glBlendColor(0.0F, 0.0F, 0.0F, 0.0F);
+            GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
+            GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         }
     }
 
     private static void resetActiveTextures() {
+        // 原生调用确保纹理单元 0/1 的 GL_TEXTURE_2D 真正启用、绑定为 0，
+        // 同时更新 GlStateManager 缓存。否则下一帧云层/天空调用
+        // GlStateManager.enableTexture2D() 时会被错误的缓存跳过，纹理不生效。
         GlStateManager.setActiveTexture(GL13.GL_TEXTURE0);
+        GL13.glActiveTexture(GL13.GL_TEXTURE0);
+        GL11.glEnable(GL11.GL_TEXTURE_2D);
         GlStateManager.enableTexture2D();
         GlStateManager.bindTexture(0);
+        GL11.glBindTexture(GL11.GL_TEXTURE_2D, 0);
         GlStateManager.setActiveTexture(GL13.GL_TEXTURE1);
+        GL13.glActiveTexture(GL13.GL_TEXTURE1);
+        GL11.glEnable(GL11.GL_TEXTURE_2D);
         GlStateManager.enableTexture2D();
         GlStateManager.bindTexture(0);
+        GL11.glBindTexture(GL11.GL_TEXTURE_2D, 0);
     }
 }
+

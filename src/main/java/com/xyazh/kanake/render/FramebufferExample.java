@@ -31,6 +31,19 @@ public class FramebufferExample {
         framebuffer = new Framebuffer(realWidth, realHeight, useDepthIn);
     }
 
+    /**
+     * 使用深度纹理而不是深度 renderbuffer 的构造。深度纹理可以在合成时
+     * 被采样，写入 gl_FragDepth，让主画面的手部/手持物品遮挡魔法。
+     */
+    public FramebufferExample(boolean useDepthIn, boolean useDepthTexture) {
+        width = MC.displayWidth;
+        height = MC.displayHeight;
+        realWidth = MC.displayWidth;
+        realHeight = MC.displayHeight;
+        useDepth = useDepthIn;
+        framebuffer = new Framebuffer(realWidth, realHeight, useDepthIn, GL11.GL_NEAREST, useDepthTexture);
+    }
+
     public FramebufferExample(boolean useDepthIn, float scale) {
         width = MC.displayWidth;
         height = MC.displayHeight;
@@ -73,7 +86,8 @@ public class FramebufferExample {
         realWidth = (int) (MC.displayWidth * scale);
         realHeight = (int) (MC.displayHeight * scale);
         framebuffer.deleteFramebuffer();
-        framebuffer = new Framebuffer(realWidth, realHeight, useDepth, framebuffer.param);
+        framebuffer = new Framebuffer(realWidth, realHeight, useDepth, framebuffer.param,
+                framebuffer.useDepthTexture);
         return true;
     }
 
@@ -88,6 +102,10 @@ public class FramebufferExample {
      */
     public int getFramebufferTexture() {
         return framebuffer.framebufferTexture;
+    }
+
+    public int getDepthTexture() {
+        return framebuffer.depthTexture;
     }
 
     public void unbindFramebufferTexture() {
@@ -204,46 +222,24 @@ public class FramebufferExample {
     }
 
 
-    public void copyFrameBuffer(int frameBuffer) {
-        this.lastBindFBO = GL11.glGetInteger(GL30.GL_FRAMEBUFFER_BINDING);
-        tryReCreate();
-        OpenGlHelper.glBindFramebuffer(GL30.GL_READ_FRAMEBUFFER, frameBuffer);
-        OpenGlHelper.glBindFramebuffer(GL30.GL_DRAW_FRAMEBUFFER, this.framebuffer.framebufferObject);
-        GL30.glBlitFramebuffer(0, 0, width, height, 0, 0, width, height,
-                GL11.GL_COLOR_BUFFER_BIT, GL11.GL_NEAREST);
-        this.unbindFramebuffer();
-    }
-
-    public void copyFrameBuffer(Framebuffer frameBuffer) {
-        this.copyFrameBuffer(frameBuffer.framebufferObject);
-    }
-
-    /**
-     * 与 {@link #copyFrameBuffer(int)} 相同，但会检测 blit 是否真正成功。
-     * OptiFine 光影模式下当前绑定的帧缓冲可能是它自己的多重采样目标，
-     * blit 可能抛出 GL_INVALID_OPERATION 而目标纹理保持未初始化状态
-     * （部分驱动上就是白色）。调用方可以据此跳过“屏幕缓冲比较”，
-     * 避免把未初始化内容当作光源提取出来。
-     */
-    public boolean copyFrameBufferChecked(int frameBuffer) {
-        // 先丢弃之前遗留的 GL 错误，避免误判本次 blit 的结果
+    public boolean copyColorFrom(int sourceFramebuffer) {
         while (GL11.glGetError() != GL11.GL_NO_ERROR) {
             // drain previous errors
         }
-        this.lastBindFBO = GL11.glGetInteger(GL30.GL_FRAMEBUFFER_BINDING);
         tryReCreate();
-        OpenGlHelper.glBindFramebuffer(GL30.GL_READ_FRAMEBUFFER, frameBuffer);
+        if (sourceFramebuffer == this.framebuffer.framebufferObject) {
+            return true;
+        }
+        int previousRead = GL11.glGetInteger(GL30.GL_READ_FRAMEBUFFER_BINDING);
+        int previousDraw = GL11.glGetInteger(GL30.GL_DRAW_FRAMEBUFFER_BINDING);
+        OpenGlHelper.glBindFramebuffer(GL30.GL_READ_FRAMEBUFFER, sourceFramebuffer);
         OpenGlHelper.glBindFramebuffer(GL30.GL_DRAW_FRAMEBUFFER, this.framebuffer.framebufferObject);
         GL30.glBlitFramebuffer(0, 0, width, height, 0, 0, width, height,
                 GL11.GL_COLOR_BUFFER_BIT, GL11.GL_NEAREST);
         int error = GL11.glGetError();
-        this.unbindFramebuffer();
+        OpenGlHelper.glBindFramebuffer(GL30.GL_READ_FRAMEBUFFER, previousRead);
+        OpenGlHelper.glBindFramebuffer(GL30.GL_DRAW_FRAMEBUFFER, previousDraw);
         return error == GL11.GL_NO_ERROR;
-    }
-
-    public boolean copyBindBufferChecked() {
-        int bindFBO = GL11.glGetInteger(GL30.GL_FRAMEBUFFER_BINDING);
-        return this.copyFrameBufferChecked(bindFBO);
     }
 
     /**
@@ -270,15 +266,6 @@ public class FramebufferExample {
         OpenGlHelper.glBindFramebuffer(GL30.GL_READ_FRAMEBUFFER, previousRead);
         OpenGlHelper.glBindFramebuffer(GL30.GL_DRAW_FRAMEBUFFER, previousDraw);
         return error == GL11.GL_NO_ERROR;
-    }
-
-    public void copyWindowBuffer() {
-        this.copyFrameBuffer(0);
-    }
-
-    public void copyBindBuffer() {
-        int bindFBO = GL11.glGetInteger(GL30.GL_FRAMEBUFFER_BINDING);
-        this.copyFrameBuffer(bindFBO);
     }
 
     protected void delTexture() {

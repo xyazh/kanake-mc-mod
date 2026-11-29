@@ -26,6 +26,8 @@ public class Framebuffer
     public int framebufferObject;
     public int framebufferTexture;
     public int depthBuffer;
+    public int depthTexture = -1;
+    public boolean useDepthTexture = false;
     public float[] framebufferColor;
     public int framebufferFilter;
     protected int param;
@@ -36,10 +38,16 @@ public class Framebuffer
     }
     public Framebuffer(int width, int height, boolean useDepthIn, int param)
     {
+        this(width, height, useDepthIn, param, false);
+    }
+    public Framebuffer(int width, int height, boolean useDepthIn, int param, boolean useDepthTextureIn)
+    {
         this.useDepth = useDepthIn;
+        this.useDepthTexture = useDepthIn && useDepthTextureIn;
         this.framebufferObject = -1;
         this.framebufferTexture = -1;
         this.depthBuffer = -1;
+        this.depthTexture = -1;
         this.framebufferColor = new float[4];
         this.framebufferColor[0] = 1.0F;
         this.framebufferColor[1] = 1.0F;
@@ -84,6 +92,12 @@ public class Framebuffer
                 this.depthBuffer = -1;
             }
 
+            if (this.depthTexture > -1)
+            {
+                TextureUtil.deleteTexture(this.depthTexture);
+                this.depthTexture = -1;
+            }
+
             if (this.framebufferTexture > -1)
             {
                 TextureUtil.deleteTexture(this.framebufferTexture);
@@ -115,7 +129,7 @@ public class Framebuffer
             this.framebufferObject = OpenGlHelper.glGenFramebuffers();
             this.framebufferTexture = TextureUtil.glGenTextures();
 
-            if (this.useDepth)
+            if (this.useDepth && !this.useDepthTexture)
             {
                 this.depthBuffer = OpenGlHelper.glGenRenderbuffers();
             }
@@ -126,7 +140,25 @@ public class Framebuffer
             OpenGlHelper.glBindFramebuffer(OpenGlHelper.GL_FRAMEBUFFER, this.framebufferObject);
             OpenGlHelper.glFramebufferTexture2D(OpenGlHelper.GL_FRAMEBUFFER, OpenGlHelper.GL_COLOR_ATTACHMENT0, 3553, this.framebufferTexture, 0);
 
-            if (this.useDepth)
+            if (this.useDepthTexture)
+            {
+                // 深度纹理：离屏魔法层需要在合成时采样深度并写入 gl_FragDepth，
+                // 让主画面的手部/手持物品能够遮挡魔法。
+                this.depthTexture = TextureUtil.glGenTextures();
+                GlStateManager.bindTexture(this.depthTexture);
+                GlStateManager.glTexImage2D(3553, 0, org.lwjgl.opengl.GL14.GL_DEPTH_COMPONENT24,
+                        this.framebufferTextureWidth, this.framebufferTextureHeight, 0,
+                        GL11.GL_DEPTH_COMPONENT, GL11.GL_UNSIGNED_INT, (IntBuffer) null);
+                GlStateManager.glTexParameteri(3553, 10241, GL11.GL_NEAREST);
+                GlStateManager.glTexParameteri(3553, 10240, GL11.GL_NEAREST);
+                GlStateManager.glTexParameteri(3553, 10242, GL12.GL_CLAMP_TO_EDGE);
+                GlStateManager.glTexParameteri(3553, 10243, GL12.GL_CLAMP_TO_EDGE);
+                // 关闭深度比较模式，texture2D(...).r 返回原始深度值。
+                GlStateManager.glTexParameteri(3553, org.lwjgl.opengl.GL14.GL_TEXTURE_COMPARE_MODE, GL11.GL_NONE);
+                OpenGlHelper.glFramebufferTexture2D(OpenGlHelper.GL_FRAMEBUFFER,
+                        OpenGlHelper.GL_DEPTH_ATTACHMENT, 3553, this.depthTexture, 0);
+            }
+            else if (this.useDepth)
             {
                 OpenGlHelper.glBindRenderbuffer(OpenGlHelper.GL_RENDERBUFFER, this.depthBuffer);
                 if (!this.stencilEnabled)
