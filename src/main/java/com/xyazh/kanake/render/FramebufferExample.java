@@ -82,6 +82,14 @@ public class FramebufferExample {
         framebuffer.bindFramebufferTexture();
     }
 
+    /**
+     * 返回颜色附件纹理的 GL id。用于在 OptiFine 等会绕过 GlStateManager
+     * 修改纹理绑定的环境中强制恢复正确的纹理。
+     */
+    public int getFramebufferTexture() {
+        return framebuffer.framebufferTexture;
+    }
+
     public void unbindFramebufferTexture() {
         framebuffer.unbindFramebufferTexture();
     }
@@ -111,7 +119,9 @@ public class FramebufferExample {
     }
 
     public void renderToFramebufferStart() {
-        this.renderToFramebufferStart(false);
+        // 总是把视口设置为该缓冲区的尺寸。OptiFine 在渲染世界结束时
+        // 可能留下不同的视口，继续沿用会把内容画到错误的区域。
+        this.renderToFramebufferStart(true);
     }
 
     public void renderToFramebufferEnd() {
@@ -123,6 +133,12 @@ public class FramebufferExample {
     }
 
     public void framebufferClear() {
+        // glClear 受 colorMask / depthMask / scissor 限制。OptiFine 的其它
+        // 渲染阶段可能关闭这些掩码或留下裁剪矩形，如果直接清除就会失败，
+        // 泛光缓冲区保留上一帧的内容并逐帧累积，最终整个屏幕变成白色。
+        GlStateManager.colorMask(true, true, true, true);
+        GlStateManager.depthMask(true);
+        GL11.glDisable(GL11.GL_SCISSOR_TEST);
         float[] this$frame = this.framebuffer.framebufferColor;
         GlStateManager.clearColor(this$frame[0], this$frame[1], this$frame[2], this$frame[3]);
         int i = 16384;
@@ -132,6 +148,7 @@ public class FramebufferExample {
         }
         GlStateManager.clear(i);
     }
+
 
     public void pushMatrix() {
         GL11.glMatrixMode(GL11.GL_PROJECTION);
@@ -199,6 +216,60 @@ public class FramebufferExample {
 
     public void copyFrameBuffer(Framebuffer frameBuffer) {
         this.copyFrameBuffer(frameBuffer.framebufferObject);
+    }
+
+    /**
+     * 与 {@link #copyFrameBuffer(int)} 相同，但会检测 blit 是否真正成功。
+     * OptiFine 光影模式下当前绑定的帧缓冲可能是它自己的多重采样目标，
+     * blit 可能抛出 GL_INVALID_OPERATION 而目标纹理保持未初始化状态
+     * （部分驱动上就是白色）。调用方可以据此跳过“屏幕缓冲比较”，
+     * 避免把未初始化内容当作光源提取出来。
+     */
+    public boolean copyFrameBufferChecked(int frameBuffer) {
+        // 先丢弃之前遗留的 GL 错误，避免误判本次 blit 的结果
+        while (GL11.glGetError() != GL11.GL_NO_ERROR) {
+            // drain previous errors
+        }
+        this.lastBindFBO = GL11.glGetInteger(GL30.GL_FRAMEBUFFER_BINDING);
+        tryReCreate();
+        OpenGlHelper.glBindFramebuffer(GL30.GL_READ_FRAMEBUFFER, frameBuffer);
+        OpenGlHelper.glBindFramebuffer(GL30.GL_DRAW_FRAMEBUFFER, this.framebuffer.framebufferObject);
+        GL30.glBlitFramebuffer(0, 0, width, height, 0, 0, width, height,
+                GL11.GL_COLOR_BUFFER_BIT, GL11.GL_NEAREST);
+        int error = GL11.glGetError();
+        this.unbindFramebuffer();
+        return error == GL11.GL_NO_ERROR;
+    }
+
+    public boolean copyBindBufferChecked() {
+        int bindFBO = GL11.glGetInteger(GL30.GL_FRAMEBUFFER_BINDING);
+        return this.copyFrameBufferChecked(bindFBO);
+    }
+
+    /**
+     * 把另一个帧缓冲的深度附件复制到本帧缓冲的深度附件。
+     * 用于离屏魔法层：先得到当前世界的深度，再渲染粒子，让粒子被世界几何
+     * 正常遮挡。若源帧缓冲是多采样的（MSAA），深度 blit 会失败，此时返回
+     * false，调用方应退化为“无深度遮挡”。
+     */
+    public boolean copyDepthFrom(int sourceFramebuffer) {
+        while (GL11.glGetError() != GL11.GL_NO_ERROR) {
+            // drain previous errors
+        }
+        tryReCreate();
+        if (sourceFramebuffer == this.framebuffer.framebufferObject) {
+            return true;
+        }
+        int previousRead = GL11.glGetInteger(GL30.GL_READ_FRAMEBUFFER_BINDING);
+        int previousDraw = GL11.glGetInteger(GL30.GL_DRAW_FRAMEBUFFER_BINDING);
+        OpenGlHelper.glBindFramebuffer(GL30.GL_READ_FRAMEBUFFER, sourceFramebuffer);
+        OpenGlHelper.glBindFramebuffer(GL30.GL_DRAW_FRAMEBUFFER, this.framebuffer.framebufferObject);
+        GL30.glBlitFramebuffer(0, 0, width, height, 0, 0, width, height,
+                GL11.GL_DEPTH_BUFFER_BIT, GL11.GL_NEAREST);
+        int error = GL11.glGetError();
+        OpenGlHelper.glBindFramebuffer(GL30.GL_READ_FRAMEBUFFER, previousRead);
+        OpenGlHelper.glBindFramebuffer(GL30.GL_DRAW_FRAMEBUFFER, previousDraw);
+        return error == GL11.GL_NO_ERROR;
     }
 
     public void copyWindowBuffer() {

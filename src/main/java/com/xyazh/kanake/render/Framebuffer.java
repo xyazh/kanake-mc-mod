@@ -13,6 +13,7 @@ import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 import org.lwjgl.opengl.GL11;
+import org.lwjgl.opengl.GL12;
 
 @SideOnly(Side.CLIENT)
 public class Framebuffer
@@ -154,8 +155,11 @@ public class Framebuffer
             GlStateManager.bindTexture(this.framebufferTexture);
             GlStateManager.glTexParameteri(3553, 10241, framebufferFilterIn);
             GlStateManager.glTexParameteri(3553, 10240, framebufferFilterIn);
-            GlStateManager.glTexParameteri(3553, 10242, 10496);
-            GlStateManager.glTexParameteri(3553, 10243, 10496);
+            // GL_CLAMP (10496) blends the texture border color (black by default)
+            // into samples at the screen edge, which makes edge bloom fade out.
+            // GL_CLAMP_TO_EDGE (33071) repeats the edge pixel instead.
+            GlStateManager.glTexParameteri(3553, 10242, GL12.GL_CLAMP_TO_EDGE);
+            GlStateManager.glTexParameteri(3553, 10243, GL12.GL_CLAMP_TO_EDGE);
             GlStateManager.bindTexture(0);
         }
     }
@@ -194,6 +198,13 @@ public class Framebuffer
         if (OpenGlHelper.isFramebufferEnabled())
         {
             GlStateManager.bindTexture(this.framebufferTexture);
+            // OptiFine/其它渲染阶段可能让 GlStateManager 的纹理缓存与真实
+            // 状态不同步，导致 FBO 纹理的 wrap 参数没有真正写入。泛光模糊
+            // 采样屏幕边缘时若 wrap 不是 CLAMP_TO_EDGE，就会取到 0/对侧，
+            // 表现为屏幕边缘泛光消失。这里用原生 GL 强制设置一次。
+            GL11.glBindTexture(GL11.GL_TEXTURE_2D, this.framebufferTexture);
+            GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_WRAP_S, GL12.GL_CLAMP_TO_EDGE);
+            GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_WRAP_T, GL12.GL_CLAMP_TO_EDGE);
         }
     }
 
