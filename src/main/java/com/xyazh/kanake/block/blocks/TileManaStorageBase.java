@@ -15,7 +15,7 @@ public class TileManaStorageBase extends TileBase implements ITickable, IManaSto
     protected double manaStored = 0;
     public boolean shouldSync = true;
 
-    public TileManaStorageBase(){
+    public TileManaStorageBase() {
         super();
         this.maxManaStored = 200;
     }
@@ -61,7 +61,7 @@ public class TileManaStorageBase extends TileBase implements ITickable, IManaSto
         if (this.shouldSync) {
             this.shouldSync = false;
             IBlockState state = this.world.getBlockState(this.pos);
-            this.world.notifyBlockUpdate(this.pos,state,state, Constants.BlockFlags.SEND_TO_CLIENTS);
+            this.world.notifyBlockUpdate(this.pos, state, state, Constants.BlockFlags.SEND_TO_CLIENTS);
         }
     }
 
@@ -77,17 +77,23 @@ public class TileManaStorageBase extends TileBase implements ITickable, IManaSto
 
     @Override
     public void setFull() {
+        if (this.manaStored == this.maxManaStored) {
+            return;
+        }
         this.manaStored = this.maxManaStored;
         this.setShouldSync();
     }
 
     @Override
     public boolean isManaEmpty() {
-        return this.getManaStored()<=0;
+        return this.getManaStored() <= 0;
     }
 
     @Override
     public void clearMana() {
+        if (this.manaStored == 0) {
+            return;
+        }
         this.manaStored = 0;
         this.setShouldSync();
     }

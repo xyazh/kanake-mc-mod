@@ -19,4 +19,8 @@ public class ProxyBase {
 	public void registerParticles() {
 		//Ignored on the server
 	}
+
+	public void registerItemStackRenderers() {
+		//Ignored on the server
+	}
 }

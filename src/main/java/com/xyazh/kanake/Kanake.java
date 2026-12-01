@@ -97,6 +97,7 @@ public class Kanake
     {
         if(Side.CLIENT == event.getSide()){
             proxy.registerParticles();
+            proxy.registerItemStackRenderers();
             ModParticles.appendAllParticlesToMyMap();
         }
         ModGuis.registerGuis();

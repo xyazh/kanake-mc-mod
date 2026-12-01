@@ -33,6 +33,11 @@ public class ConfigLoader
     /** 魔法层是否以加法方式叠加到世界（自发光），而不是覆盖世界。默认覆盖，避免叠加世界颜色。 */
     public static boolean magicAdditive = false;
 
+    /** 超位卷轴物品栏图标是否播放法阵/法术核心动画。 */
+    public static boolean scrollIconAnimated = true;
+    /** 超位卷轴物品栏图标动画速度倍率。 */
+    public static float scrollIconAnimationSpeed = 1.0f;
+
     private static float clampFloat(float value, float min, float max) {
         return Math.max(min, Math.min(max, value));
     }
@@ -75,6 +80,10 @@ public class ConfigLoader
                 "Extra magic brightness multiplier when bloom is not used (1.0 - 3.0).").getDouble(), 1.0f, 3.0f);
         magicAdditive = config.get("render", "magicAdditive", false,
                 "Composite the magic layer additively over the scene (emissive) instead of alpha-covering it. Default false to avoid adding world color.").getBoolean();
+        scrollIconAnimated = config.get("render", "scrollIconAnimated", true,
+                "Animate the super-tier scroll item icons (rotating arrays, pulsing spell cores).").getBoolean();
+        scrollIconAnimationSpeed = clampFloat((float) config.get("render", "scrollIconAnimationSpeed", 1.0,
+                "Animation speed multiplier for the super-tier scroll item icons (0.0 - 3.0).").getDouble(), 0.0f, 3.0f);
         config.save();
         Kanake.logger.info("Finished loading config. magicRenderMode=" + magicRenderMode
                 + ", bloomEnabled=" + bloomEnabled
@@ -84,6 +93,8 @@ public class ConfigLoader
                 + ", magicBrightness=" + magicBrightness
                 + ", brightenWhenNoBloom=" + brightenWhenNoBloom
                 + ", noBloomBrightness=" + noBloomBrightness
-                + ", magicAdditive=" + magicAdditive);
+                + ", magicAdditive=" + magicAdditive
+                + ", scrollIconAnimated=" + scrollIconAnimated
+                + ", scrollIconAnimationSpeed=" + scrollIconAnimationSpeed);
     }
 }

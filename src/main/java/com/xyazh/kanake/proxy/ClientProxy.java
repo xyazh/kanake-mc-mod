@@ -2,6 +2,7 @@ package com.xyazh.kanake.proxy;
 
 import com.xyazh.kanake.Kanake;
 import com.xyazh.kanake.particle.ClientParticles;
+import com.xyazh.kanake.render.ScrollItemStackRenderer;
 import net.minecraft.client.renderer.block.model.ModelResourceLocation;
 import net.minecraft.client.settings.KeyBinding;
 import net.minecraft.item.Item;
@@ -34,5 +35,10 @@ public class ClientProxy extends ProxyBase {
 	@Override
 	public void registerParticles() {
 		ClientParticles.register();
+	}
+
+	@Override
+	public void registerItemStackRenderers() {
+		ScrollItemStackRenderer.registerAll();
 	}
 }
