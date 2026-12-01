@@ -17,6 +17,11 @@ import net.minecraftforge.common.util.Constants;
 import javax.annotation.Nonnull;
 
 public class TileManaStove extends TileManaWithForeverEntity implements IManaStorage {
+    /** Fuel burn ticks consumed per game tick (4x the previous rate). */
+    private static final int BURN_TICKS_PER_UPDATE = 16;
+    /** Mana produced per burn tick; unchanged so total mana per fuel value stays the same. */
+    private static final double MANA_PER_BURN_TICK = 0.015D;
+
     public int workingTime = 0;
     protected double maxManaStored;
     protected double manaStored = 0;
@@ -51,10 +56,10 @@ public class TileManaStove extends TileManaWithForeverEntity implements IManaSto
                 }
             }
         }
-        for(int i=0;i<4;i++){
+        for (int i = 0; i < BURN_TICKS_PER_UPDATE; i++) {
             if (this.workingTime-- > 0) {
-                this.receiveMana(0.015);
-            }else {
+                this.receiveMana(MANA_PER_BURN_TICK);
+            } else {
                 break;
             }
         }

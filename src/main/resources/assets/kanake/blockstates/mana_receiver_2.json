@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "facing=up":    { "model": "kanake:mana_receiver_2", "x": 180 },
+    "facing=down":  { "model": "kanake:mana_receiver_2" },
+    "facing=north": { "model": "kanake:mana_receiver_2", "x": 90, "y": 180 },
+    "facing=south": { "model": "kanake:mana_receiver_2", "x": 90 },
+    "facing=east":  { "model": "kanake:mana_receiver_2", "x": 90, "y": 270 },
+    "facing=west":  { "model": "kanake:mana_receiver_2", "x": 90, "y": 90 }
+  }
+}

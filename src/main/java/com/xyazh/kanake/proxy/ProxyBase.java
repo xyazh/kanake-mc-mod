@@ -1,6 +1,7 @@
 package com.xyazh.kanake.proxy;
 
 import net.minecraft.item.Item;
+import net.minecraft.world.World;
 
 public class ProxyBase {
 	public boolean isServer()
@@ -21,6 +22,16 @@ public class ProxyBase {
 	}
 
 	public void registerItemStackRenderers() {
+		//Ignored on the server
+	}
+
+	/**
+	 * Client-only mana-link mote. Kept on the proxy so common TileEntity code
+	 * never references a client-only particle class.
+	 */
+	public void spawnManaFlowParticle(World world, double x, double y, double z,
+									  double targetX, double targetY, double targetZ,
+									  int color, float scale) {
 		//Ignored on the server
 	}
 }

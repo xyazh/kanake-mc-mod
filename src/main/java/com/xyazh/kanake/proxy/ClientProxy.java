@@ -2,10 +2,12 @@ package com.xyazh.kanake.proxy;
 
 import com.xyazh.kanake.Kanake;
 import com.xyazh.kanake.particle.ClientParticles;
+import com.xyazh.kanake.particle.simple.particles.ManaFlowMoteParticle;
 import com.xyazh.kanake.render.ScrollItemStackRenderer;
 import net.minecraft.client.renderer.block.model.ModelResourceLocation;
 import net.minecraft.client.settings.KeyBinding;
 import net.minecraft.item.Item;
+import net.minecraft.world.World;
 import net.minecraftforge.client.model.ModelLoader;
 
 import java.util.ArrayList;
@@ -40,5 +42,12 @@ public class ClientProxy extends ProxyBase {
 	@Override
 	public void registerItemStackRenderers() {
 		ScrollItemStackRenderer.registerAll();
+	}
+
+	@Override
+	public void spawnManaFlowParticle(World world, double x, double y, double z,
+									  double targetX, double targetY, double targetZ,
+									  int color, float scale) {
+		new ManaFlowMoteParticle(world, x, y, z, targetX, targetY, targetZ, color, scale);
 	}
 }

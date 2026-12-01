@@ -6,7 +6,11 @@ import com.xyazh.kanake.block.blocks.crystaler.BlockCrystaler;
 import com.xyazh.kanake.block.blocks.crystaler.TileCrystaler;
 import com.xyazh.kanake.block.blocks.manastorage.BlockInfManaStorage;
 import com.xyazh.kanake.block.blocks.manastorage.BlockManaStorage;
+import com.xyazh.kanake.block.blocks.manaconnector.BlockManaConnector;
+import com.xyazh.kanake.block.blocks.manaconnector.ManaConnectorTier;
+import com.xyazh.kanake.block.blocks.manaconnector.ManaConnectorType;
 import com.xyazh.kanake.block.blocks.manastove.BlockManaStove;
+import com.xyazh.kanake.block.blocks.solarmana.BlockSolarManaFurnace;
 import com.xyazh.kanake.block.blocks.manatable.*;
 import com.xyazh.kanake.block.blocks.rail.WSRailBase;
 import com.xyazh.kanake.block.blocks.rail.WSRailPoweredBase;
@@ -56,10 +60,32 @@ public class ModBlocks {
 	public static final Block MANA_STORAGE = new BlockManaStorage("mana_storage", Material.ROCK)
 			.setCreativeTab(ModCreativeTab.KNK_CREATIVE);
 
+	public static final Block MANA_RECEIVER_1 = new BlockManaConnector("mana_receiver_1", Material.ROCK,
+			ManaConnectorType.RECEIVER, ManaConnectorTier.TIER_1)
+			.setCreativeTab(ModCreativeTab.KNK_CREATIVE);
+	public static final Block MANA_RECEIVER_2 = new BlockManaConnector("mana_receiver_2", Material.ROCK,
+			ManaConnectorType.RECEIVER, ManaConnectorTier.TIER_2)
+			.setCreativeTab(ModCreativeTab.KNK_CREATIVE);
+	public static final Block MANA_RECEIVER_3 = new BlockManaConnector("mana_receiver_3", Material.ROCK,
+			ManaConnectorType.RECEIVER, ManaConnectorTier.TIER_3)
+			.setCreativeTab(ModCreativeTab.KNK_CREATIVE);
+	public static final Block MANA_TRANSMITTER_1 = new BlockManaConnector("mana_transmitter_1", Material.ROCK,
+			ManaConnectorType.TRANSMITTER, ManaConnectorTier.TIER_1)
+			.setCreativeTab(ModCreativeTab.KNK_CREATIVE);
+	public static final Block MANA_TRANSMITTER_2 = new BlockManaConnector("mana_transmitter_2", Material.ROCK,
+			ManaConnectorType.TRANSMITTER, ManaConnectorTier.TIER_2)
+			.setCreativeTab(ModCreativeTab.KNK_CREATIVE);
+	public static final Block MANA_TRANSMITTER_3 = new BlockManaConnector("mana_transmitter_3", Material.ROCK,
+			ManaConnectorType.TRANSMITTER, ManaConnectorTier.TIER_3)
+			.setCreativeTab(ModCreativeTab.KNK_CREATIVE);
+
 	public static final Block INF_MANA_STORAGE = new BlockInfManaStorage("inf_mana_storage", Material.ROCK)
 			.setCreativeTab(ModCreativeTab.KNK_CREATIVE);
 
 	public static final Block MANA_STOVE = new BlockManaStove("mana_stove", Material.ROCK)
+			.setCreativeTab(ModCreativeTab.KNK_CREATIVE);
+
+	public static final Block SOLAR_MANA_FURNACE = new BlockSolarManaFurnace("solar_mana_furnace", Material.ROCK)
 			.setCreativeTab(ModCreativeTab.KNK_CREATIVE);
 
 	public static final Block PURE_HANA = new BlockPureHana("pure_hana")

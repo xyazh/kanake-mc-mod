@@ -1,7 +1,7 @@
 {
   "variants": {
     "normal": {
-      "model": "kanake:t_mono"
+      "model": "kanake:mono_table"
     }
   }
 }
