@@ -337,3 +337,9 @@ item.magic_concept.name=魔法的概念
 item.spacetime_concept.name=时空的概念
 item.quantity_concept.name=数量的概念
 item.opposite_concept.name=相反的概念
+
+tile.mana_converter.name=魔力换能器
+tile.mana_converter.desc=接收 FE / RF / EU，转换比例：1 魔力 = 120 FE = 120 RF = 30 EU。
+tile.mana_converter.desc.1=内部 FE 等价缓存 240000（=2000 魔力）；最大输入 240000 FE/tick 或 60000 EU/tick；内部魔力缓存 2000。
+tile.mana_converter.desc.2=会自动将魔力输入相邻的魔力容器。
+tile.mana_converter.desc.3=内部魔力也可被魔力发射器提取；FE / RF / EU 只能输入，不能从本机反向抽取。

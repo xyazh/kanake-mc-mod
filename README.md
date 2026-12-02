@@ -87,6 +87,16 @@ S:recipes <
 - 该列表是完整配方表：添加一行增加配方，修改一行修改配方，删除一行删除配方。
 - 修改后重启游戏/服务器生效。
 
+## 魔力换能器
+
+- 方块：`mana_converter`（魔力换能器）。
+- 接受 Forge Energy（FE）、RedstoneFlux（RF）和 IC2 EU，转换比例：`1 魔力 = 120 FE = 120 RF = 30 EU`。
+- 内部 FE 等价缓存 240000（= 2000 魔力 × 120 FE）；最大输入速率 240000 FE/tick / 240000 RF/tick / 60000 EU/tick；内部魔力缓存 2000。
+- RF 通过 RedstoneFlux API 接入，EU 通过 IC2 `IEnergySink` 接入；未安装对应模组时不会加载相关兼容层。
+- 每 tick 自动把内部魔力推入相邻的 `IManaStorage`；未被接收的魔力会留在内部缓存。
+- 内部魔力也可以被相邻的魔力发射器或魔力容器提取；外部不能向它输入魔力。
+- 只接收 FE / RF / EU，不向外输出 FE / RF / EU。
+
 ## 文档
 
 - [渲染管线文档](docs/RENDER_PIPELINE.md)：魔法离屏渲染、泛光、手部/世界遮挡、GL 状态管理与排查

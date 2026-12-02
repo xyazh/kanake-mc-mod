@@ -10,6 +10,7 @@ import com.xyazh.kanake.block.blocks.manaconnector.BlockManaConnector;
 import com.xyazh.kanake.block.blocks.manaconnector.ManaConnectorTier;
 import com.xyazh.kanake.block.blocks.manaconnector.ManaConnectorType;
 import com.xyazh.kanake.block.blocks.analyzer.BlockManaAnalyzer;
+import com.xyazh.kanake.block.blocks.manaconverter.BlockManaConverter;
 import com.xyazh.kanake.block.blocks.manastove.BlockManaStove;
 import com.xyazh.kanake.block.blocks.solarmana.BlockSolarManaFurnace;
 import com.xyazh.kanake.block.blocks.manatable.*;
@@ -90,6 +91,9 @@ public class ModBlocks {
 			.setCreativeTab(ModCreativeTab.KNK_CREATIVE);
 
 	public static final Block MANA_ANALYZER = new BlockManaAnalyzer("mana_analyzer", Material.ROCK)
+			.setCreativeTab(ModCreativeTab.KNK_CREATIVE);
+
+	public static final Block MANA_CONVERTER = new BlockManaConverter("mana_converter", Material.ROCK)
 			.setCreativeTab(ModCreativeTab.KNK_CREATIVE);
 
 	public static final Block PURE_HANA = new BlockPureHana("pure_hana")

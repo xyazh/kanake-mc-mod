@@ -134,7 +134,21 @@ publishing {
     }
 }
 
-sourceSets { main { output.resourcesDir = output.classesDir } }
+sourceSets {
+    main {
+        output.resourcesDir = output.classesDir
+    }
+    // These sources only provide the small RF/IC2 API surface used by the
+    // optional compatibility layer. They are compiled for the main source set
+    // but are never packaged into the mod jar.
+    compatApi {
+        java.srcDirs = ['src/compatApi/java']
+        compileClasspath += configurations.compile
+    }
+}
+
+sourceSets.main.compileClasspath += sourceSets.compatApi.output
+tasks.compileJava.dependsOn 'compatApiClasses'
 
 // ForgeGradle 3.0.197 writes .idea/runConfigurations/*.xml with a plain <component> root element.
 // IntelliJ only loads files whose root is <component name="ProjectRunConfigurationManager">,
