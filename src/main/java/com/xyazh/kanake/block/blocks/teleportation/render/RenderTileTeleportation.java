@@ -1,28 +1,23 @@
 package com.xyazh.kanake.block.blocks.teleportation.render;
 
-import com.xyazh.kanake.Kanake;
 import com.xyazh.kanake.block.blocks.teleportation.TileTeleportation;
-import com.xyazh.kanake.block.blocks.unstableteleportation.TileUnstableTeleportation;
 import com.xyazh.kanake.events.RenderEvent;
-import com.xyazh.kanake.util.MathUtils;
 import com.xyazh.kanake.util.Vec3d;
 import net.minecraft.client.renderer.BufferBuilder;
 import net.minecraft.client.renderer.GlStateManager;
-import net.minecraft.client.renderer.OpenGlHelper;
 import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.client.renderer.tileentity.TileEntitySpecialRenderer;
 import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
-import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL13;
+import org.lwjgl.opengl.GL14;
 
 import javax.annotation.Nonnull;
 
 @SideOnly(Side.CLIENT)
 public class RenderTileTeleportation extends TileEntitySpecialRenderer<TileTeleportation> {
-    public static final ResourceLocation TEXTURE_TP = new ResourceLocation(Kanake.MODID, "textures/misc/tp.png");
 
     public RenderTileTeleportation() {
         super();
@@ -113,53 +108,46 @@ public class RenderTileTeleportation extends TileEntitySpecialRenderer<TileTelep
         renderSquare(te, bufferbuilder, partialTicks, x, y, z, 2.0, 0xFFFFFFFF);
     }
 
-    public void render(@Nonnull TileTeleportation te, double x, double y, double z, float partialTicks, int destroyStage, float alpha) {
-        RenderEvent.addPostRenderTask(() -> {
+    public void render(@Nonnull TileTeleportation te, double x, double y, double z,
+                       float partialTicks, int destroyStage, float alpha) {
+        // The normal teleportation array must be rendered into MAGIC_FBO so it
+        // participates in the existing bloom pass. Keep color and alpha blends
+        // separate: RGB is stored premultiplied, while coverage alpha must be
+        // accumulated once instead of being squared by the alpha channel.
+        RenderEvent.addPostRenderTask(te.getWorld(), () -> {
+            int activeTexture = GL11.glGetInteger(GL13.GL_ACTIVE_TEXTURE);
+            GlStateManager.setActiveTexture(GL13.GL_TEXTURE0);
             GlStateManager.enableTexture2D();
+            GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
             GlStateManager.disableLighting();
-            GlStateManager.enableAlpha();
+            GlStateManager.disableAlpha();
+            GlStateManager.disableFog();
             GlStateManager.enableDepth();
             GlStateManager.disableCull();
             GlStateManager.depthMask(true);
             GlStateManager.enableBlend();
-            this.bindTexture(TEXTURE_TP);
+            GL14.glBlendFuncSeparate(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA,
+                    GL11.GL_ONE, GL11.GL_ONE_MINUS_SRC_ALPHA);
+            this.bindTexture(TeleportationArrayTexture.getLocation());
+            // The generated array has binary alpha; nearest sampling keeps the
+            // edge exact and avoids re-introducing translucent edge pixels.
+            GlStateManager.glTexParameteri(GL11.GL_TEXTURE_2D,
+                    GL11.GL_TEXTURE_MIN_FILTER, GL11.GL_NEAREST);
+            GlStateManager.glTexParameteri(GL11.GL_TEXTURE_2D,
+                    GL11.GL_TEXTURE_MAG_FILTER, GL11.GL_NEAREST);
 
             Tessellator tessellator = Tessellator.getInstance();
             BufferBuilder bufferbuilder = tessellator.getBuffer();
             bufferbuilder.begin(7, DefaultVertexFormats.POSITION_TEX_COLOR);
-            this.render(te, bufferbuilder, x, y, z, partialTicks, destroyStage, alpha);
-            tessellator.draw();
+            try {
+                this.render(te, bufferbuilder, x, y, z, partialTicks, destroyStage, alpha);
+            } finally {
+                tessellator.draw();
+            }
 
             GlStateManager.enableLighting();
             GlStateManager.enableCull();
-
+            GlStateManager.setActiveTexture(activeTexture);
         });
-
-        /*GlStateManager.pushMatrix();
-        GlStateManager.translate(x+0.5,y,z+0.5);
-        GlStateManager.rotate((te.age + partialTicks)/40,0,1,0);
-        GlStateManager.translate(-(x+0.5),-y,-(z+0.5));
-        GlStateManager.alphaFunc(516, 0.1F);
-        GlStateManager.enableTexture2D();
-        this.bindTexture(TEXTURE_TP);
-        GlStateManager.disableFog();
-        GlStateManager.glTexParameteri(3553, 10242, 10497);
-        GlStateManager.glTexParameteri(3553, 10243, 10497);
-        GlStateManager.disableLighting();
-        GlStateManager.disableCull();
-        GlStateManager.disableBlend();
-        GlStateManager.depthMask(true);
-        GlStateManager.enableAlpha();
-        Tessellator tessellator = Tessellator.getInstance();
-        BufferBuilder bufferbuilder = tessellator.getBuffer();
-        bufferbuilder.begin(7, DefaultVertexFormats.POSITION_TEX_COLOR);
-        this.render(te, bufferbuilder, x, y, z, partialTicks, destroyStage, alpha);
-        tessellator.draw();
-        GlStateManager.enableCull();
-        GlStateManager.enableBlend();
-        GlStateManager.enableLighting();
-        GlStateManager.enableTexture2D();
-        GlStateManager.enableFog();
-        GlStateManager.popMatrix();*/
     }
 }

@@ -22,6 +22,7 @@ import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.ResourceLocation;
+import net.minecraft.world.World;
 import net.minecraftforge.client.event.RenderGameOverlayEvent;
 import net.minecraftforge.client.event.RenderHandEvent;
 import net.minecraftforge.client.event.RenderWorldLastEvent;
@@ -51,7 +52,12 @@ import java.util.Iterator;
 @Mod.EventBusSubscriber(modid = Kanake.MODID, value = Side.CLIENT)
 @SideOnly(Side.CLIENT)
 public class RenderEvent {
-    public static final ArrayList<Runnable> POST_RENDER_TASKS = new ArrayList<>();
+    /**
+     * A deferred draw is only valid for the client world that submitted it.
+     * The old global Runnable queue let effects from another dimension leak
+     * into the current one.
+     */
+    public static final ArrayList<PostRenderTask> POST_RENDER_TASKS = new ArrayList<>();
     public static final ArrayDeque<SimpleParticle> PARTICLES = new ArrayDeque<>();
     public static FramebufferExample LIGHT_FBO = null;
     public static FramebufferExample PONG_FBO = null;
@@ -69,6 +75,8 @@ public class RenderEvent {
     // 再合成到最终画面；泛光纹理也缓存在这里。
     private static FramebufferExample pendingBloom = null;
     private static FramebufferExample pendingMagicLayer = null;
+    private static World pendingWorld = null;
+    private static World lastWorld = null;
     private static long pendingBloomSetTime = 0L;
     private static final long PENDING_BLOOM_TTL_MS = 500L;
     private static boolean loggedDepthCopyFailure = false;
@@ -105,10 +113,22 @@ public class RenderEvent {
 
     @SubscribeEvent
     public static void onTickWorld(TickEvent.ClientTickEvent event){
-        if (event.phase != TickEvent.Phase.END)
+        if (event.phase != TickEvent.Phase.END || MC == null)
         {
             return;
         }
+        World world = MC.world;
+        if (world == null) {
+            clearWorldBoundState();
+            lastWorld = null;
+            return;
+        }
+        if (lastWorld != null && lastWorld != world) {
+            // A client world change means every queued effect belongs to the
+            // old dimension. Drop it instead of rendering it globally.
+            clearWorldBoundState();
+        }
+        lastWorld = world;
         if (MC.isGamePaused())
         {
             return;
@@ -121,6 +141,10 @@ public class RenderEvent {
         while (iterator.hasNext())
         {
             SimpleParticle particle = iterator.next();
+            if (particle.world != world) {
+                iterator.remove();
+                continue;
+            }
             try {
                 particle.onUpdate();
             }catch (Exception e){
@@ -203,7 +227,11 @@ public class RenderEvent {
         Tessellator tessellator = Tessellator.getInstance();
         BufferBuilder buffer = tessellator.getBuffer();
         buffer.begin(7, DefaultVertexFormats.PARTICLE_POSITION_TEX_COLOR_LMAP);
+        World currentWorld = entityIn.world;
         for (SimpleParticle particle : PARTICLES){
+            if (particle.world != currentWorld) {
+                continue;
+            }
             // This is the same argument order used by vanilla ParticleManager:
             // X, XZ, Z, YZ, XY. Do not reorder these values; doing so makes
             // every billboard face the wrong direction.
@@ -238,21 +266,56 @@ public class RenderEvent {
         GL14.glBlendColor(0.0F, 0.0F, 0.0F, 0.0F);
     }
 
+    public static void addPostRenderTask(World world, Runnable task) {
+        if (world != null) {
+            POST_RENDER_TASKS.add(new PostRenderTask(world, task));
+        }
+    }
+
     public static void addPostRenderTask(Runnable task) {
-        POST_RENDER_TASKS.add(task);
+        addPostRenderTask(MC == null ? null : MC.world, task);
+    }
+
+    public static boolean isCurrentWorld(World world) {
+        return world != null && MC != null && MC.world == world;
     }
 
     public static void foreachPostRenderTask(boolean clear) {
-        for (Runnable task : POST_RENDER_TASKS) {
+        World currentWorld = MC == null ? null : MC.world;
+        for (PostRenderTask task : POST_RENDER_TASKS) {
+            if (task.world != currentWorld) {
+                continue;
+            }
             try {
-                task.run();
+                task.action.run();
             } catch (Exception e) {
-                Kanake.logger.error("Error in post render task: " + task.toString());
+                Kanake.logger.error("Error in post render task: " + task.action.toString());
                 e.printStackTrace();
             }
         }
         if (clear) {
             POST_RENDER_TASKS.clear();
+        }
+    }
+
+    private static void clearWorldBoundState() {
+        POST_RENDER_TASKS.clear();
+        PARTICLES.clear();
+        LifeDrainParticleSystem.clearAll();
+        pendingBloom = null;
+        pendingMagicLayer = null;
+        pendingWorld = null;
+        pendingBloomSetTime = 0L;
+        hasLastParticlePartialTicks = false;
+    }
+
+    private static final class PostRenderTask {
+        private final World world;
+        private final Runnable action;
+
+        private PostRenderTask(World world, Runnable action) {
+            this.world = world;
+            this.action = action;
         }
     }
 
@@ -473,6 +536,7 @@ public class RenderEvent {
                 && EFFECT_SHADER.getShaderId() != 0 && PONG_SHADER != null
                 && PONG_SHADER.getShaderId() != 0)
                 ? renderBloomFrame(MAGIC_FBO) : null;
+        pendingWorld = MC.world;
         pendingBloomSetTime = System.currentTimeMillis();
     }
 
@@ -481,6 +545,11 @@ public class RenderEvent {
         if (MC == null || MC.world == null) {
             return;
         }
+        if (lastWorld != null && lastWorld != MC.world) {
+            // Covers a dimension change that happened between client ticks.
+            clearWorldBoundState();
+        }
+        lastWorld = MC.world;
 
         // 记录进入渲染管线前的 GL 状态。OptiFine 光影模式会把当前的 shader
         // program 和帧缓冲换成自己的，渲染结束后必须恢复，否则云、手部和
@@ -884,7 +953,11 @@ public class RenderEvent {
             GL11.glDepthMask(false);
             GL11.glEnable(GL11.GL_BLEND);
             GL14.glBlendEquation(GL14.GL_FUNC_ADD);
-            GL14.glBlendFuncSeparate(GL11.GL_SRC_ALPHA,
+            // The magic layer stores premultiplied RGB (normal alpha blending),
+            // so the color factor must be ONE here. Using SRC_ALPHA would apply
+            // the coverage alpha a second time and leave dark, jagged fringes
+            // around antialiased magic effects.
+            GL14.glBlendFuncSeparate(GL11.GL_ONE,
                     ConfigLoader.magicAdditive ? GL11.GL_ONE : GL11.GL_ONE_MINUS_SRC_ALPHA,
                     GL11.GL_ONE, GL11.GL_ONE_MINUS_SRC_ALPHA);
             GL11.glEnable(GL11.GL_TEXTURE_2D);
@@ -980,11 +1053,14 @@ public class RenderEvent {
         }
         FramebufferExample magic = pendingMagicLayer;
         FramebufferExample bloom = pendingBloom;
+        World pendingSourceWorld = pendingWorld;
         long bloomTime = pendingBloomSetTime;
         pendingMagicLayer = null;
         pendingBloom = null;
+        pendingWorld = null;
         pendingBloomSetTime = 0L;
         if ((magic == null && bloom == null) || MC == null || MC.world == null
+                || pendingSourceWorld != MC.world
                 || System.currentTimeMillis() - bloomTime > PENDING_BLOOM_TTL_MS) {
             return;
         }

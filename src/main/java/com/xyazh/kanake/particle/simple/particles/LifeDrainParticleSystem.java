@@ -28,6 +28,11 @@ public final class LifeDrainParticleSystem {
     private LifeDrainParticleSystem() {
     }
 
+    /** Called when the client world/dimension changes. */
+    public static void clearAll() {
+        EFFECTS.clear();
+    }
+
     public static void update(EntityLifeDrain source) {
         if (source == null || source.world == null || !source.world.isRemote || source.isDead) {
             if (source != null) {

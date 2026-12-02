@@ -42,7 +42,7 @@ public class RenderBiimu extends Render<EntityBiimu> {
 
     @Override
     public void doRender(@Nonnull EntityBiimu entity, double x, double y, double z, float entityYaw, float partialTicks) {
-        RenderEvent.addPostRenderTask(() -> {
+        RenderEvent.addPostRenderTask(entity.world, () -> {
             GlStateManager.disableTexture2D();
             GlStateManager.disableLighting();
             GlStateManager.enableAlpha();

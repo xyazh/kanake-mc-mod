@@ -1,7 +1,7 @@
 package com.xyazh.kanake.block.blocks.unstableteleportation.render;
 
 import com.xyazh.kanake.Kanake;
-import com.xyazh.kanake.block.blocks.teleportation.render.RenderTileTeleportation;
+import com.xyazh.kanake.block.blocks.teleportation.render.TeleportationArrayTexture;
 import com.xyazh.kanake.block.blocks.unstableteleportation.TileUnstableTeleportation;
 import com.xyazh.kanake.libs.weaponlib.shader.jim.Shader;
 import com.xyazh.kanake.libs.weaponlib.shader.jim.ShaderManager;
@@ -125,7 +125,11 @@ public class RenderTileUnstableTeleportation extends TileEntitySpecialRenderer<T
         noiseShader.use();
         GlStateManager.setActiveTexture(GL13.GL_TEXTURE0);
         GlStateManager.enableTexture2D();
-        this.bindTexture(RenderTileTeleportation.TEXTURE_TP);
+        this.bindTexture(TeleportationArrayTexture.getLocation());
+        GlStateManager.glTexParameteri(GL11.GL_TEXTURE_2D,
+                GL11.GL_TEXTURE_MIN_FILTER, GL11.GL_NEAREST);
+        GlStateManager.glTexParameteri(GL11.GL_TEXTURE_2D,
+                GL11.GL_TEXTURE_MAG_FILTER, GL11.GL_NEAREST);
         GlStateManager.setActiveTexture(GL13.GL_TEXTURE1);
         GlStateManager.enableTexture2D();
         this.bindTexture(TEXTURE_NOISE);

@@ -19,7 +19,7 @@ public class ConfigLoader
     /** 是否启用离屏泛光（legacy 模式始终没有泛光）。 */
     public static boolean bloomEnabled = true;
     /** 泛光叠加强度。 */
-    public static float bloomIntensity = 1.8f;
+    public static float bloomIntensity = 1.0f;
     /** 泛光模糊半径倍率。 */
     public static float bloomRadius = 1.0f;
     /** 泛光模糊迭代次数。 */
@@ -66,7 +66,7 @@ public class ConfigLoader
         }
         bloomEnabled = config.get("render", "bloomEnabled", true,
                 "Enable the offscreen bloom layer (legacy mode never uses bloom).").getBoolean();
-        bloomIntensity = clampFloat((float) config.get("render", "bloomIntensity", 1.8,
+        bloomIntensity = clampFloat((float) config.get("render", "bloomIntensity", 1.0,
                 "Bloom overlay intensity (0.0 - 3.0).").getDouble(), 0.0f, 3.0f);
         bloomRadius = clampFloat((float) config.get("render", "bloomRadius", 1.0,
                 "Bloom blur radius multiplier (0.5 - 3.0).").getDouble(), 0.5f, 3.0f);

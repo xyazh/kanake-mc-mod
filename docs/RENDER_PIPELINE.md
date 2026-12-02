@@ -14,7 +14,7 @@
 render {
     S:magicRenderMode=auto
     B:bloomEnabled=true
-    D:bloomIntensity=1.8
+    D:bloomIntensity=1.0
     D:bloomRadius=1.0
     I:bloomIterations=10
     D:magicBrightness=2.3
@@ -28,7 +28,7 @@ render {
 |---|---|---|---|
 | `magicRenderMode` | `auto` | `legacy` / `offscreen` / `auto` | 魔法渲染模式，见第 2 节 |
 | `bloomEnabled` | `true` | 布尔 | 是否启用离屏泛光（legacy 始终没有泛光） |
-| `bloomIntensity` | `1.8` | 0.0 – 3.0 | 泛光加法叠加的强度 |
+| `bloomIntensity` | `1.0` | 0.0 – 3.0 | 泛光加法叠加的强度 |
 | `bloomRadius` | `1.0` | 0.5 – 3.0 | 模糊采样半径倍率 |
 | `bloomIterations` | `10` | 1 – 16 | ping-pong 模糊迭代次数 |
 | `magicBrightness` | `2.3` | 0.5 – 3.0 | 魔法颜色亮度倍率 |
@@ -540,7 +540,7 @@ HUD(Pre) 合成：magic + bloom
 
 | 场景 | 推荐 |
 |---|---|
-| 默认 | `magicBrightness=2.3`、`bloomIntensity=1.8`、`bloomRadius=1.0`、`bloomIterations=10` |
+| 默认 | `magicBrightness=2.3`、`bloomIntensity=1.0`、`bloomRadius=1.0`、`bloomIterations=10` |
 | 性能较低 | 降低 `bloomIterations`（6）与 `bloomRadius`（0.8） |
 | 泛光过曝 | 降低 `bloomIntensity`（1.2–1.5） |
 | 魔法太亮 | 降低 `magicBrightness`（1.5–2.0） |

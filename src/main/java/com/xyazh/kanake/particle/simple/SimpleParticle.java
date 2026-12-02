@@ -49,7 +49,9 @@ public class SimpleParticle {
 
     public SimpleParticle(World worldIn, double xCoordIn, double yCoordIn, double zCoordIn, double xSpeedIn, double ySpeedIn, double zSpeedIn, double ...arg)
     {
-        RenderEvent.PARTICLES.add(this);
+        if (RenderEvent.isCurrentWorld(worldIn)) {
+            RenderEvent.PARTICLES.add(this);
+        }
         this.boundingBox = EMPTY_AABB;
         this.width = 0.6F;
         this.height = 1.8F;
