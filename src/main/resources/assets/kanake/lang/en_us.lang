@@ -177,3 +177,17 @@ message.binding_crystal.too_far=Too far: %s blocks (limit %s blocks)
 message.binding_crystal.full=Link limit reached (%s/%s)
 message.binding_crystal.already_connected=These connectors are already linked
 message.binding_crystal.connected=Linked: distance %s blocks, transfer efficiency %s%%
+
+tile.mana_analyzer.name=Mana Analyzer
+tile.mana_analyzer.desc=Internal mana: 200. Each analysis costs 50 mana and takes 10 seconds.
+tile.mana_analyzer.desc.1=Right-click an item to insert it; right-click empty-handed to take one output or the input.
+tile.mana_analyzer.desc.2=Recipes are configured in config/kanake.cfg under mana_analyzer.recipes.
+tile.mana_analyzer.desc.3=Connect a mana receiver or use a mana container to fill its internal buffer.
+
+item.ice_concept.name=Concept of Ice
+item.fire_concept.name=Concept of Fire
+item.speed_concept.name=Concept of Speed
+item.magic_concept.name=Concept of Magic
+item.spacetime_concept.name=Concept of Spacetime
+item.quantity_concept.name=Concept of Quantity
+item.opposite_concept.name=Concept of Opposition

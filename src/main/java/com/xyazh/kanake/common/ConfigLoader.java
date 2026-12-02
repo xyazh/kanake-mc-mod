@@ -1,6 +1,8 @@
 package com.xyazh.kanake.common;
 
 import com.xyazh.kanake.Kanake;
+import com.xyazh.kanake.recipes.analyzer.AnalyzerRecipes;
+import com.xyazh.kanake.recipes.mono.MonoRecipes;
 import net.minecraftforge.common.config.Configuration;
 import net.minecraftforge.fml.common.event.FMLPreInitializationEvent;
 
@@ -37,6 +39,21 @@ public class ConfigLoader
     public static boolean scrollIconAnimated = true;
     /** 超位卷轴物品栏图标动画速度倍率。 */
     public static float scrollIconAnimationSpeed = 1.0f;
+
+    /**
+     * 魔力分析仪配方列表。格式：
+     * {@code <输入>|<产物>*数量,<产物>*数量}。
+     * 输入可为 {@code <mod:item>} 或 {@code <ore:oreName>}。
+     * 数量整数部分必定产出，小数部分为额外产出一个的概率。
+     */
+    public static String[] analyzerRecipeLines = AnalyzerRecipes.DEFAULT_RECIPE_LINES;
+
+    /**
+     * 台座（Mono）配方列表。格式：
+     * {@code <核心>|<输入1>,<输入2>...|<输出>}。
+     * 该列表是完整配方表，可增删改；修改后重启生效。
+     */
+    public static String[] monoRecipeLines = MonoRecipes.DEFAULT_RECIPE_LINES;
 
     private static float clampFloat(float value, float min, float max) {
         return Math.max(min, Math.min(max, value));
@@ -84,6 +101,17 @@ public class ConfigLoader
                 "Animate the super-tier scroll item icons (rotating arrays, pulsing spell cores).").getBoolean();
         scrollIconAnimationSpeed = clampFloat((float) config.get("render", "scrollIconAnimationSpeed", 1.0,
                 "Animation speed multiplier for the super-tier scroll item icons (0.0 - 3.0).").getDouble(), 0.0f, 3.0f);
+        analyzerRecipeLines = config.getStringList("recipes", "mana_analyzer",
+                AnalyzerRecipes.DEFAULT_RECIPE_LINES,
+                "Mana analyzer recipes. Format: <input>|<product>*amount,<product>*amount. "
+                        + "Input may be <mod:item> or <ore:oreName>. The integer part of amount is guaranteed; "
+                        + "the fractional part is the chance of one extra output (0.5 = 50%). "
+                        + "This list is authoritative: add, edit or delete lines to change recipes.");
+        monoRecipeLines = config.getStringList("recipes", "mono_recipes",
+                MonoRecipes.DEFAULT_RECIPE_LINES,
+                "Mono recipes. Format: <core>|<input>,<input>,...|<output>. "
+                        + "This list is authoritative: add, edit or delete lines to change recipes. "
+                        + "Changes take effect after restarting the game/server.");
         config.save();
         Kanake.logger.info("Finished loading config. magicRenderMode=" + magicRenderMode
                 + ", bloomEnabled=" + bloomEnabled
@@ -95,6 +123,8 @@ public class ConfigLoader
                 + ", noBloomBrightness=" + noBloomBrightness
                 + ", magicAdditive=" + magicAdditive
                 + ", scrollIconAnimated=" + scrollIconAnimated
-                + ", scrollIconAnimationSpeed=" + scrollIconAnimationSpeed);
+                + ", scrollIconAnimationSpeed=" + scrollIconAnimationSpeed
+                + ", analyzerRecipes=" + analyzerRecipeLines.length
+                + ", monoRecipes=" + monoRecipeLines.length);
     }
 }

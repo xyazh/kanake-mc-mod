@@ -147,6 +147,28 @@ public class ModItems {
     public static final Item DUST_MAGIC= new ItemBase("dust_magic")
             .setOreDict(new String[]{"dustMagic"})
             .setCreativeTab(ModCreativeTab.KNK_CREATIVE);
+
+    public static final Item ICE_CONCEPT = new ItemBase("ice_concept")
+            .setOreDict(new String[]{"conceptIce"})
+            .setCreativeTab(ModCreativeTab.KNK_CREATIVE);
+    public static final Item FIRE_CONCEPT = new ItemBase("fire_concept")
+            .setOreDict(new String[]{"conceptFire"})
+            .setCreativeTab(ModCreativeTab.KNK_CREATIVE);
+    public static final Item SPEED_CONCEPT = new ItemBase("speed_concept")
+            .setOreDict(new String[]{"conceptSpeed"})
+            .setCreativeTab(ModCreativeTab.KNK_CREATIVE);
+    public static final Item MAGIC_CONCEPT = new ItemBase("magic_concept")
+            .setOreDict(new String[]{"conceptMagic"})
+            .setCreativeTab(ModCreativeTab.KNK_CREATIVE);
+    public static final Item SPACETIME_CONCEPT = new ItemBase("spacetime_concept")
+            .setOreDict(new String[]{"conceptSpacetime"})
+            .setCreativeTab(ModCreativeTab.KNK_CREATIVE);
+    public static final Item QUANTITY_CONCEPT = new ItemBase("quantity_concept")
+            .setOreDict(new String[]{"conceptQuantity"})
+            .setCreativeTab(ModCreativeTab.KNK_CREATIVE);
+    public static final Item OPPOSITE_CONCEPT = new ItemBase("opposite_concept")
+            .setOreDict(new String[]{"conceptOpposite"})
+            .setCreativeTab(ModCreativeTab.KNK_CREATIVE);
     public static final ItemEmblem EMBLEM_RANDOM_SPEED_LOW = new ItemEmblem(Magic.RANDOM_SPEED_LOW.order)
             .setCreativeTab(ModCreativeTab.KNK_EMBLEM);
     public static final ItemEmblem EMBLEM_RANDOM_SPEED_MEDIUM = new ItemEmblem(Magic.RANDOM_SPEED_MEDIUM.order)

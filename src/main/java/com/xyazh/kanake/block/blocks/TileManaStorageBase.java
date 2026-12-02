@@ -23,7 +23,10 @@ public class TileManaStorageBase extends TileBase implements ITickable, IManaSto
     public void readFromNBT(@Nonnull NBTTagCompound compound) {
         super.readFromNBT(compound);
         this.manaStored = compound.getDouble("manaStored");
-        this.shouldSync = compound.getBoolean("shouldSyncSpeed");
+        // A saved "false" sync flag must not suppress the initial client
+        // snapshot. Without this, a loaded storage appears empty until its
+        // mana changes for the first time.
+        this.shouldSync = true;
     }
 
     @Nonnull
@@ -35,10 +38,31 @@ public class TileManaStorageBase extends TileBase implements ITickable, IManaSto
     }
 
     @Override
+    public void onLoad() {
+        super.onLoad();
+        if (this.world != null && !this.world.isRemote) {
+            this.shouldSync = true;
+        }
+    }
+
+    @Override
     public SPacketUpdateTileEntity getUpdatePacket() {
         NBTTagCompound compound = new NBTTagCompound();
         compound.setDouble("manaStored", this.manaStored);
         return new SPacketUpdateTileEntity(this.pos, 1, compound);
+    }
+
+    @Nonnull
+    @Override
+    public NBTTagCompound getUpdateTag() {
+        NBTTagCompound compound = new NBTTagCompound();
+        this.writeToNBT(compound);
+        return compound;
+    }
+
+    @Override
+    public void handleUpdateTag(@Nonnull NBTTagCompound tag) {
+        this.readFromNBT(tag);
     }
 
     @Override

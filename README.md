@@ -47,6 +47,46 @@
 - 模型复用 `mana_core`、`mono_top`、`mono_left`、`pure_glass` 材质，结构参照 `BlockManaStorage`。
 - 等级模型：I/II/III 主体宽度约 8.8/10.4/12.0 格、高度约 6.2/8.1/9.2 格；不再使用整块底座板，短柱体直接贴在魔力容器一侧，发射头朝外，等级越高装饰环和散热鳍越多；传输线与粒子统一使用洋红/紫色系。
 
+## 魔力分析仪
+
+- 方块内部魔力容量 200；每次分析在启动时消耗 50 魔力，处理时间 200 tick（10 秒）。
+- 交互：右击放入一个物品；空手右击取出一个产物（没有产物时取回输入物品）。输出槽也会被漏斗提取，输入槽可被漏斗插入。
+- 输入/产物物品会悬浮显示在机器上方。机器内只要还有任意物品（输入或产物），就不会接受新的输入，必须先取空。
+- 产物物品：`ice_concept`、`fire_concept`、`speed_concept`、`magic_concept`、`spacetime_concept`、`quantity_concept`、`opposite_concept`，对应冰/火/速度/魔法/时空/数量/相反的概念。
+- 配方格式：`<输入>|<产物>*数量,<产物>*数量`。
+  - 输入可以是 `<minecraft:物品>`、`<kanake:物品>` 或其他模组物品。
+  - 输入也可以是 `<ore:矿辞名>`，用于分析其他模组或矿辞统一的物品。
+  - 数量的整数部分必定产出，小数部分表示额外产出一个的概率，例如 `*2.5` 表示 2 个必定产出 + 50% 概率额外 1 个。
+- 配方位于 `config/kanake.cfg` 的 `[mana_analyzer]` 分类下的 `S:recipes` 列表。
+- 该列表是完整的配方表：添加一行添加配方，修改一行修改配方，删除一行删除配方。修改后重启游戏/服务器生效。
+
+示例：
+
+```text
+[mana_analyzer]
+S:recipes <
+    <ore:shardIce>|<kanake:ice_concept>*0.5
+    <minecraft:ice>|<kanake:ice_concept>*1.0
+    <minecraft:ender_pearl>|<kanake:magic_concept>*1.0,<kanake:spacetime_concept>*0.5
+>
+```
+
+## 台座配方配置
+
+`MonoRecipes` 的基础配方也已迁移到 `config/kanake.cfg` 的 `[mono_recipes]` 分类：
+
+```text
+[mono_recipes]
+S:recipes <
+    <ore:gemHarmoniumCrystal>|<ore:shardFire>,<ore:shardFire>,<ore:shardFire>,<ore:shardFire>|<kanake:harmonium_crystal_fire>
+    <kanake:ws_ingot>|<ore:dustMagic>|<kanake:ws_magic_ingot>
+>
+```
+
+- 格式：`<核心物品>|<输入1>,<输入2>,...|<产物>`
+- 该列表是完整配方表：添加一行增加配方，修改一行修改配方，删除一行删除配方。
+- 修改后重启游戏/服务器生效。
+
 ## 文档
 
 - [渲染管线文档](docs/RENDER_PIPELINE.md)：魔法离屏渲染、泛光、手部/世界遮挡、GL 状态管理与排查

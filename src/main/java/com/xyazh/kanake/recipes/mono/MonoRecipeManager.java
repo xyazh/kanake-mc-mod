@@ -12,6 +12,10 @@ import java.util.*;
 
 public class MonoRecipeManager {
     public static final HashMap<ResourceLocation,MonoRecipe> RECIPES = new HashMap<>();
+
+    public static void clear() {
+        RECIPES.clear();
+    }
     @Nullable
     public static MonoRecipe findRecipe(ItemStack coreItem, LinkedList<TileTableMono> tableMonos, World world, TileEntity te, LinkedList<TileTableMono> outMonos){
         LinkedList<ItemStack> itemStackList = new LinkedList<>();

@@ -323,3 +323,17 @@ message.binding_crystal.too_far=距离过远：%s 格（上限 %s 格）
 message.binding_crystal.full=连接数已满（%s/%s）
 message.binding_crystal.already_connected=这两个连接器已经连接
 message.binding_crystal.connected=连接成功：距离 %s 格，传输效率 %s%%
+
+tile.mana_analyzer.name=魔力分析仪
+tile.mana_analyzer.desc=内部魔力容量 200；每次分析消耗 50 魔力，耗时 10 秒。
+tile.mana_analyzer.desc.1=右击放入一个物品；空手右击取出一个产物或输入物品。
+tile.mana_analyzer.desc.2=配方位于 config/kanake.cfg 的 mana_analyzer.recipes 列表中。
+tile.mana_analyzer.desc.3=可使用魔力接收器或魔力容器为其补充魔力。
+
+item.ice_concept.name=冰的概念
+item.fire_concept.name=火的概念
+item.speed_concept.name=速度的概念
+item.magic_concept.name=魔法的概念
+item.spacetime_concept.name=时空的概念
+item.quantity_concept.name=数量的概念
+item.opposite_concept.name=相反的概念

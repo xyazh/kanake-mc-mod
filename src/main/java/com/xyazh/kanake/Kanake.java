@@ -9,6 +9,7 @@ import com.xyazh.kanake.init.RegistryHandler;
 import com.xyazh.kanake.network.*;
 import com.xyazh.kanake.particle.ModParticles;
 import com.xyazh.kanake.proxy.ProxyBase;
+import com.xyazh.kanake.recipes.analyzer.AnalyzerRecipes;
 import com.xyazh.kanake.recipes.brewing.MyBrewing;
 import com.xyazh.kanake.recipes.furnace.MyFurnace;
 import com.xyazh.kanake.recipes.mono.MonoRecipes;
@@ -110,7 +111,8 @@ public class Kanake
     @EventHandler
     public void postInit(FMLPostInitializationEvent event) {
         RegistryHandler.postInitReg();
-        MonoRecipes.addMonoRecipes();
+        MonoRecipes.reload();
+        AnalyzerRecipes.reload();
         MyBrewing.addBrewingRecipes();
         MyFurnace.addFurnaceRecipes();
     }
