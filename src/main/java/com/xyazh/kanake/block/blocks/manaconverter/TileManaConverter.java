@@ -20,7 +20,7 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 /**
- * Forge Energy to mana converter.
+ * FE / RF / EU to mana converter.
  *
  * <p>The machine has a 240000 FE-equivalent input buffer and a 2000 mana
  * buffer. The FE buffer is exactly 2000 mana worth of energy (2000 * 120),
@@ -123,14 +123,6 @@ public class TileManaConverter extends TileManaStorageBase
         }
         int acceptedFe = this.energyStorage.receiveEnergy(requestedFe, simulate);
         return acceptedFe / (double) FE_PER_EU;
-    }
-
-    @Override
-    public void onLoad() {
-        super.onLoad();
-        if (this.world != null && !this.world.isRemote) {
-            this.tryRegisterIc2();
-        }
     }
 
     @Override

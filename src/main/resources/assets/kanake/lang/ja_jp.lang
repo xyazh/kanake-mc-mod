@@ -21,6 +21,6 @@ item.slime_core.name=スライムのコア
 
 tile.mana_converter.name=魔力変換器
 tile.mana_converter.desc=FE / RF / EU を受け取ります。変換比率：1 マナ = 120 FE = 120 RF = 30 EU。
-tile.mana_converter.desc.1=内部 FE 換算バッファ 240000（= 2000 マナ）。最大入力 240000 FE/tick または 60000 EU/tick。内部マナ 2000。
+tile.mana_converter.desc.1=内部 FE 換算バッファ 240000（= 2000 マナ）。最大入力 240000 FE/RF/tick または 60000 EU/tick。内部マナ 2000。
 tile.mana_converter.desc.2=生成したマナを隣接するマナ容器へ自動的に送ります。
 tile.mana_converter.desc.3=内部マナは魔力転送器で取り出せます。FE / RF / EU は入力専用です。

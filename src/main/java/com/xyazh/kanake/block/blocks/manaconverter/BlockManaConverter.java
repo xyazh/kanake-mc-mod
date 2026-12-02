@@ -22,7 +22,8 @@ import javax.annotation.Nullable;
 import java.util.List;
 
 /**
- * Mana converter block. It accepts Forge Energy and turns it into mana.
+ * Mana converter block. It accepts Forge Energy, RedstoneFlux and IC2 EU
+ * (when the corresponding optional APIs are present) and turns them into mana.
  */
 public class BlockManaConverter extends BlockBase implements ITileEntityProvider {
     public BlockManaConverter(String name, Material material) {

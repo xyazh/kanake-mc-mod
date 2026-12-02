@@ -194,6 +194,6 @@ item.opposite_concept.name=Concept of Opposition
 
 tile.mana_converter.name=Mana Converter
 tile.mana_converter.desc=Accepts FE / RF / EU. Conversion: 1 mana = 120 FE = 120 RF = 30 EU.
-tile.mana_converter.desc.1=Internal FE-equivalent buffer: 240000 (= 2000 mana); max input 240000 FE/tick or 60000 EU/tick; internal mana 2000.
+tile.mana_converter.desc.1=Internal FE-equivalent buffer: 240000 (= 2000 mana); max input 240000 FE/RF per tick or 60000 EU/tick; internal mana 2000.
 tile.mana_converter.desc.2=Automatically pushes mana into adjacent mana containers.
 tile.mana_converter.desc.3=Internal mana can be extracted by mana transmitters; FE / RF / EU are input-only.
