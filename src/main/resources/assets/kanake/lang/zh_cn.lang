@@ -343,3 +343,9 @@ tile.mana_converter.desc=接收 FE / RF / EU，转换比例：1 魔力 = 120 FE 
 tile.mana_converter.desc.1=内部 FE 等价缓存 240000（=2000 魔力）；最大输入 240000 FE/RF/tick 或 60000 EU/tick；内部魔力缓存 2000。
 tile.mana_converter.desc.2=会自动将魔力输入相邻的魔力容器。
 tile.mana_converter.desc.3=内部魔力也可被魔力发射器提取；FE / RF / EU 只能输入，不能从本机反向抽取。
+
+tile.plant_accelerator.name=植物催生器
+tile.plant_accelerator.desc=内部魔力容量 200；每 tick 消耗 5 魔力，每 10 秒调用一次上方作物的 updateTick。
+tile.plant_accelerator.desc.1=顶部是平面：外圈边框、中间湿润耕地，可直接种植作物；成熟后自动收获并重置为幼苗阶段。
+tile.plant_accelerator.desc.2=收获物会输入相邻容器；没有空间时掉落在地。
+tile.plant_accelerator.desc.3=默认开启；收到红石信号时暂停工作。

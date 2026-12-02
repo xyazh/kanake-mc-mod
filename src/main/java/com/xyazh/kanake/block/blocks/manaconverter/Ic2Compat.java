@@ -34,7 +34,10 @@ final class Ic2Compat {
 
     private static void post(String eventClassName, IEnergyTile tileEntity) {
         try {
-            Class<?> eventClass = Class.forName(eventClassName);
+            // Use the IC2 API class loader so this also works with mod
+            // class loaders that isolate API jars from the kanake loader.
+            Class<?> eventClass = Class.forName(eventClassName, true,
+                    IEnergyTile.class.getClassLoader());
             Constructor<?> constructor;
             try {
                 constructor = eventClass.getConstructor(IEnergyTile.class);

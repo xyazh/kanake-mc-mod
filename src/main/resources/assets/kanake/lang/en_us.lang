@@ -197,3 +197,9 @@ tile.mana_converter.desc=Accepts FE / RF / EU. Conversion: 1 mana = 120 FE = 120
 tile.mana_converter.desc.1=Internal FE-equivalent buffer: 240000 (= 2000 mana); max input 240000 FE/RF per tick or 60000 EU/tick; internal mana 2000.
 tile.mana_converter.desc.2=Automatically pushes mana into adjacent mana containers.
 tile.mana_converter.desc.3=Internal mana can be extracted by mana transmitters; FE / RF / EU are input-only.
+
+tile.plant_accelerator.name=Plant Accelerator
+tile.plant_accelerator.desc=Internal mana: 200. Spends 5 mana per tick and calls the crop's updateTick once every 10 seconds.
+tile.plant_accelerator.desc.1=The flat top has a border and a moist farmland center; mature crops are harvested and reset to their seedling stage.
+tile.plant_accelerator.desc.2=Drops are inserted into adjacent containers, or ejected when no space is available.
+tile.plant_accelerator.desc.3=Enabled by default; a redstone signal pauses operation.

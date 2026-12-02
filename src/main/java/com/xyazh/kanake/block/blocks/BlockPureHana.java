@@ -49,7 +49,7 @@ public class BlockPureHana extends BlockCropsBase {
     @Override
     protected boolean canSustainBush(IBlockState state)
     {
-        return state.getBlock() == ModBlocks.HARMONIUM_CRYSTAL_ORE;
+        return state.getBlock() == ModBlocks.HARMONIUM_CRYSTAL_ORE || state.getBlock() == ModBlocks.PLANT_ACCELERATOR;
     }
 
 
