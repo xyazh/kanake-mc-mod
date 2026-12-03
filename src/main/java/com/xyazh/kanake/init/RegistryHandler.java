@@ -2,10 +2,9 @@ package com.xyazh.kanake.init;
 
 import com.xyazh.kanake.Kanake;
 import com.xyazh.kanake.block.ModBlocks;
-import com.xyazh.kanake.item.ItemBlockBase;
 import com.xyazh.kanake.item.ModItems;
-import com.xyazh.kanake.item.items.ItemBase;
 import com.xyazh.kanake.util.IHasModel;
+import com.xyazh.kanake.util.IHasOreDict;
 import net.minecraft.block.Block;
 import net.minecraft.enchantment.Enchantment;
 import net.minecraft.item.Item;
@@ -30,21 +29,35 @@ public class RegistryHandler {
 	public static void onItemRegister(RegistryEvent.Register<Item> event)
 	{
 		event.getRegistry().registerAll(ModItems.ITEMS.toArray(new Item[0]));
-		for(Item item :  ModItems.ITEMS){
-			if(item instanceof ItemBase){
-				ItemBase itemBase = (ItemBase) item;
-				for(String s:itemBase.oreDictName){
-					OreDictionary.registerOre(s,itemBase);
+	}
+
+	/**
+	 * Registers ore dictionary names after the block and item registry events
+	 * have finished. Doing this during Register<Item> is too early for blocks
+	 * and item blocks, and also skipped item classes such as ItemEmblem and
+	 * ItemToolBase even though they carry ore dictionary names.
+	 */
+	public static void registerOreDictionary() {
+		int count = 0;
+		for (Item item : ModItems.ITEMS) {
+			if (!(item instanceof IHasOreDict)) {
+				continue;
+			}
+			String[] names = ((IHasOreDict) item).getOreDictNames();
+			if (names == null) {
+				continue;
+			}
+			for (String name : names) {
+				if (name == null || name.trim().isEmpty()) {
+					continue;
 				}
-			}else if(item instanceof ItemBlockBase){
-				ItemBlockBase itemBlockBase = (ItemBlockBase) item;
-				for(String s:itemBlockBase.oreDictName){
-					OreDictionary.registerOre(s,itemBlockBase);
-				}
+				OreDictionary.registerOre(name.trim(), item);
+				++count;
 			}
 		}
+		Kanake.logger.info("Registered " + count + " ore dictionary entries.");
 	}
-	
+
 	@SubscribeEvent
 	public static void onBlockRegister(RegistryEvent.Register<Block> event) {
 		event.getRegistry().registerAll(ModBlocks.BLOCKS.toArray(new Block[0]));

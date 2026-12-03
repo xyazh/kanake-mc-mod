@@ -3,6 +3,8 @@ itemGroup.knkcreative=Concise Magic
 
 tile.harmonium_crystal_ore.name=Harmonium Crystal Ore
 tile.mono.desc=Injecting the Power of Elements
+tile.mono.desc.1=Stores up to 2000 mana; running recipes use 1 mana per tick and fail when mana runs out
+tile.mono.desc.2=Charge it with a mana receiver/converter or by sneak-using a mana container
 tile.mono.name=Pedestal Core
 tile.t_mono.desc=Right-click to insert a glyph; use a magic crystal or dye to fuse; empty hand to take it out
 tile.t_mono.name=Pedestal
@@ -184,6 +186,12 @@ tile.mana_analyzer.desc.1=Right-click an item to insert it; right-click empty-ha
 tile.mana_analyzer.desc.2=Recipes are configured in config/kanake.cfg under mana_analyzer.recipes.
 tile.mana_analyzer.desc.3=Connect a mana receiver or use a mana container to fill its internal buffer.
 
+tile.mana_refinery.name=Mana Refinery
+tile.mana_refinery.desc=Internal mana: 200. A running recipe spends 1 mana per tick; the third recipe field is its total energy cost.
+tile.mana_refinery.desc.1=Right-click with items to insert them (stacks are allowed); empty-handed right-click takes an output first, then the input (aborting the run). Logistics can extract only output slots and may keep inserting the same input while a run is active.
+tile.mana_refinery.desc.2=Recipes are configured in config/kanake.cfg under recipes.mana_refinery.
+tile.mana_refinery.desc.3=Inputs and outputs support ore dictionary names; ore outputs prefer the item with the fewest ore names, and recipes with missing ore entries are skipped.
+
 item.ice_concept.name=Concept of Ice
 item.fire_concept.name=Concept of Fire
 item.speed_concept.name=Concept of Speed
@@ -203,3 +211,8 @@ tile.plant_accelerator.desc=Internal mana: 200. Spends 5 mana per tick and calls
 tile.plant_accelerator.desc.1=The flat top has a border and a moist farmland center; mature crops are harvested and reset to their seedling stage.
 tile.plant_accelerator.desc.2=Drops are inserted into adjacent containers, or ejected when no space is available.
 tile.plant_accelerator.desc.3=Enabled by default; a redstone signal pauses operation.
+
+jei.kanake.mana_analyzer=Mana Analyzer
+jei.kanake.mana_refinery=Mana Refinery
+jei.kanake.mana_refinery.energy=Energy: %d mana
+jei.kanake.mono=Mono Crafting

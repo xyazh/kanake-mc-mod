@@ -67,7 +67,7 @@ public class ModItems {
     public static final Item HARMONIUM_CRYSTAL = new ItemBase("harmonium_crystal")
             .setOreDict(new String[]{"gemCrystal", "gemQuartz", "gemHarmoniumCrystal"})
             .setCreativeTab(ModCreativeTab.KNK_CREATIVE);
-    public static final Item PURE_HARMONIUM_CRYSTAL =  new ItemBase("harmonium_crystal_pure")
+    public static final Item PURE_HARMONIUM_CRYSTAL = new ItemBase("harmonium_crystal_pure")
             .setOreDict(new String[]{"gemPureCrystal", "gemPureQuartz", "gemPureHarmoniumCrystal"})
             .setCreativeTab(ModCreativeTab.KNK_CREATIVE);
     public static final Item HARMONIUM_CRYSTAL_AXE = new ItemHarmoniumCrystalAxe("harmonium_crystal_axe").setCreativeTab(ModCreativeTab.KNK_CREATIVE);
@@ -80,46 +80,46 @@ public class ModItems {
     public static final Item HARMONIUM_CRYSTAL_MAGIC = new ItemBase("harmonium_crystal_magic").setCreativeTab(ModCreativeTab.KNK_CREATIVE);
     public static final Item HARMONIUM_CRYSTAL_END = new ItemBase("harmonium_crystal_end").setCreativeTab(ModCreativeTab.KNK_CREATIVE);
     public static final Item SLIME_CORE = new ItemBase("slime_core")
-            .setOreDict(new String[]{"slimeCore","coreSlime"})
+            .setOreDict(new String[]{"slimeCore", "coreSlime", "gemSlime"})
             .setCreativeTab(ModCreativeTab.KNK_CREATIVE);
     public static final Item SLIME_CORE_FIRE = new ItemBase("slime_core_fire").setCreativeTab(ModCreativeTab.KNK_CREATIVE);
     public static final Item SLIME_CORE_ICE = new ItemBase("slime_core_ice").setCreativeTab(ModCreativeTab.KNK_CREATIVE);
     public static final Item SLIME_CORE_MAGIC = new ItemBase("slime_core_magic").setCreativeTab(ModCreativeTab.KNK_CREATIVE);
     public static final Item SLIME_CORE_END = new ItemBase("slime_core_end").setCreativeTab(ModCreativeTab.KNK_CREATIVE);
 
-    public static final Item POTION_SMALL_MP = new ItemPotionMp("potion_small_mp",10).setCreativeTab(ModCreativeTab.KNK_CREATIVE);
-    public static final Item POTION_MP = new ItemPotionMp("potion_mp",40).setCreativeTab(ModCreativeTab.KNK_CREATIVE);
+    public static final Item POTION_SMALL_MP = new ItemPotionMp("potion_small_mp", 10).setCreativeTab(ModCreativeTab.KNK_CREATIVE);
+    public static final Item POTION_MP = new ItemPotionMp("potion_mp", 40).setCreativeTab(ModCreativeTab.KNK_CREATIVE);
     public static final Item BOTTLE_SMALL = new ItemBase("bottle_small").setCreativeTab(ModCreativeTab.KNK_CREATIVE);
 
     public static final Item CRYSTAL_FIRE = new ItemBase("crystal_fire")
-            .setOreDict(new String[]{"shardFire"})
+            .setOreDict(new String[]{"shardFire", "gemFire", "gemFireElemental"})
             .setCreativeTab(ModCreativeTab.KNK_CREATIVE);
     public static final Item CRYSTAL_ICE = new ItemBase("crystal_ice")
-            .setOreDict(new String[]{"shardIce"})
+            .setOreDict(new String[]{"shardIce", "gemIce", "gemWaterElemental", "gemIceElemental"})
             .setCreativeTab(ModCreativeTab.KNK_CREATIVE);
     public static final Item CRYSTAL_MAGIC = new ItemBase("crystal_magic")
-            .setOreDict(new String[]{"shardMagic"})
+            .setOreDict(new String[]{"shardMagic", "gemMagic", "gemElemental", "gemMagicElemental"})
             .setCreativeTab(ModCreativeTab.KNK_CREATIVE);
     public static final Item CRYSTAL_END = new ItemBase("crystal_end")
-            .setOreDict(new String[]{"shardEnder"})
+            .setOreDict(new String[]{"shardEnder", "gemEnder", "gemEnderElemental"})
             .setCreativeTab(ModCreativeTab.KNK_CREATIVE);
 
     public static final Item MONO_SP = new ItemMonoSP("mono_sp").setCreativeTab(ModCreativeTab.KNK_CREATIVE);
     public static final Item MONO_SUB = new ItemBase("mono_sub").setCreativeTab(ModCreativeTab.KNK_CREATIVE);
     public static final Item MONO_FRAME = new ItemBase("mono_frame").setCreativeTab(ModCreativeTab.KNK_CREATIVE);
 
-    public static final Item MANA_CONTAINER_BIG = new ItemManaContainer("mana_container_big",1200)
+    public static final Item MANA_CONTAINER_BIG = new ItemManaContainer("mana_container_big", 1200)
             .setCreativeTab(ModCreativeTab.KNK_CREATIVE);
     public static final Item MANA_CONTAINER = new ItemManaContainer("mana_container")
             .setCreativeTab(ModCreativeTab.KNK_CREATIVE);
-    public static final Item MANA_GEM = new ItemManaContainer("mana_gem",20)
+    public static final Item MANA_GEM = new ItemManaContainer("mana_gem", 20)
             .setCreativeTab(ModCreativeTab.KNK_CREATIVE);
     public static final Item MANA_RING_LOW = new ItemManaRingLow("mana_ring_low")
             .setCreativeTab(ModCreativeTab.KNK_CREATIVE);
     public static final Item MANA_RING_HIGH = new ItemManaRingHigh("mana_ring_high")
             .setCreativeTab(ModCreativeTab.KNK_CREATIVE);
     public static final Item FLY_NECKLACE = new ItemFlyNecklace("fly_necklace")
-        .setCreativeTab(ModCreativeTab.KNK_CREATIVE);
+            .setCreativeTab(ModCreativeTab.KNK_CREATIVE);
 
     public static final Item WS_WS_KAKERA = new ItemBase("ws_kakera")
             .setCreativeTab(ModCreativeTab.KNK_CREATIVE);
@@ -144,7 +144,7 @@ public class ModItems {
             .setCreativeTab(ModCreativeTab.KNK_CREATIVE);
     public static final Item WS_MAGIC_SWORD = new ItemWSMagicSword("ws_magic_sword")
             .setCreativeTab(ModCreativeTab.KNK_CREATIVE);
-    public static final Item DUST_MAGIC= new ItemBase("dust_magic")
+    public static final Item DUST_MAGIC = new ItemBase("dust_magic")
             .setOreDict(new String[]{"dustMagic"})
             .setCreativeTab(ModCreativeTab.KNK_CREATIVE);
 

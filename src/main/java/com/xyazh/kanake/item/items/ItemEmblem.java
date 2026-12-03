@@ -7,6 +7,7 @@ import com.xyazh.kanake.magic.command.Command;
 import com.xyazh.kanake.magic.glyph.GlyphData;
 import com.xyazh.kanake.magic.glyph.GlyphOrder;
 import com.xyazh.kanake.util.IHasModel;
+import com.xyazh.kanake.util.IHasOreDict;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.client.resources.I18n;
 import net.minecraft.client.util.ITooltipFlag;
@@ -20,7 +21,7 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 import javax.annotation.Nonnull;
 import java.util.List;
 
-public class ItemEmblem extends Item implements IHasModel {
+public class ItemEmblem extends Item implements IHasModel, IHasOreDict {
         public String[] oreDictName = {};
         String name;
         public final int commandId;
@@ -37,6 +38,11 @@ public class ItemEmblem extends Item implements IHasModel {
         public ItemEmblem setOreDict(String[] oreDictName){
             this.oreDictName = oreDictName;
             return this;
+        }
+
+        @Override
+        public String[] getOreDictNames() {
+            return this.oreDictName == null ? new String[0] : this.oreDictName;
         }
 
         @Nonnull

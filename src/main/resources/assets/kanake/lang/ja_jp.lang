@@ -3,6 +3,8 @@ itemGroup.knkcreative=よく分かる魔法
 tile.harmonium_crystal_ore.name=調合しクリスタル鉱石
 tile.mono.name=台座のコア
 tile.mono.desc=元素の力を注ぐ
+tile.mono.desc.1=最大 2000 マナを蓄積；稼働中は 1 tick ごとに 1 マナを消費し、不足するとレシピは失敗します
+tile.mono.desc.2=マナレシーバー/コンバーター、またはスニーク中のマナ容器で充填できます
 tile.t_mono.name=台座
 
 item.test.name= テストアイテム
@@ -25,8 +27,19 @@ tile.mana_converter.desc.1=内部 FE 換算バッファ 240000（= 2000 マナ�
 tile.mana_converter.desc.2=生成したマナを隣接するマナ容器へ自動的に送ります。
 tile.mana_converter.desc.3=内部マナは魔力転送器で取り出せます。FE / RF / EU は入力専用です。
 
+tile.mana_refinery.name=マナ精錬炉
+tile.mana_refinery.desc=内部マナ容量 200。稼働中は 1 tick ごとに 1 マナを消費し、レシピの 3 番目が総消費マナです。
+tile.mana_refinery.desc.1=アイテムを右クリックで投入（複数可）；素手で右クリックすると産物を優先して取り出し、産物がなければ入力を取り出してレシピを中止します。物流は産物スロットのみ取り出せ、稼働中も同種の入力を追加できます。
+tile.mana_refinery.desc.2=レシピは config/kanake.cfg の recipes.mana_refinery にあります。
+tile.mana_refinery.desc.3=入力/出力は鉱石辞書に対応；鉱石辞書の産物は登録数が最も少ないアイテムを優先し、対応する鉱石辞書がないレシピはスキップされます。
+
 tile.plant_accelerator.name=植物促進器
 tile.plant_accelerator.desc=内部マナ容量 200。1 tick ごとに 5 マナを消費し、10 秒ごとに上の作物の updateTick を呼び出します。
 tile.plant_accelerator.desc.1=上面は外周の縁と中央の湿った耕地が平らに配置され、作物を植えられます。成熟すると収穫し、苗の段階に戻します。
 tile.plant_accelerator.desc.2=収穫物は隣接する容器へ入り、空きがなければ地面にドロップします。
 tile.plant_accelerator.desc.3=初期状態は有効。レッドストーン信号で停止します。
+
+jei.kanake.mana_analyzer=マナ分析器
+jei.kanake.mana_refinery=マナ精錬炉
+jei.kanake.mana_refinery.energy=消費マナ：%d
+jei.kanake.mono=台座クラフト

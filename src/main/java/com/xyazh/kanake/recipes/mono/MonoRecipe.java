@@ -70,6 +70,11 @@ public class MonoRecipe {
         return output;
     }
 
+    @Nullable
+    public Ingredient getCoreItem() {
+        return this.coreItem;
+    }
+
     public int getTime(TileTableCoreMono coreMono, LinkedList<TileTableMono> outTiles, ItemStack itemStack){
         return 60;
     }

@@ -3,6 +3,7 @@ package com.xyazh.kanake.common;
 import com.xyazh.kanake.Kanake;
 import com.xyazh.kanake.recipes.analyzer.AnalyzerRecipes;
 import com.xyazh.kanake.recipes.mono.MonoRecipes;
+import com.xyazh.kanake.recipes.refinery.ManaRefineryRecipes;
 import net.minecraftforge.common.config.Configuration;
 import net.minecraftforge.fml.common.event.FMLPreInitializationEvent;
 
@@ -47,6 +48,15 @@ public class ConfigLoader
      * 数量整数部分必定产出，小数部分为额外产出一个的概率。
      */
     public static String[] analyzerRecipeLines = AnalyzerRecipes.DEFAULT_RECIPE_LINES;
+
+    /**
+     * 魔力精炼炉配方列表。格式：
+     * {@code <输入>*数量|<输出>*数量|耗能}。
+     * 输入/输出均支持 {@code <mod:item>} 或 {@code <ore:oreName>}。
+     * 矿辞产物会选择带矿辞最少的候选物品；缺失的产物项会被跳过，
+     * 只要至少还有一个产物存在，该配方就会保留。
+     */
+    public static String[] manaRefineryRecipeLines = ManaRefineryRecipes.DEFAULT_RECIPE_LINES;
 
     /**
      * 台座（Mono）配方列表。格式：
@@ -107,6 +117,33 @@ public class ConfigLoader
                         + "Input may be <mod:item> or <ore:oreName>. The integer part of amount is guaranteed; "
                         + "the fractional part is the chance of one extra output (0.5 = 50%). "
                         + "This list is authoritative: add, edit or delete lines to change recipes.");
+        // Older builds wrote a second, top-level "mana_refinery" category and
+        // a migration version key. Remove them so only recipes.mana_refinery
+        // remains in the config file.
+        if (config.hasCategory("mana_refinery")) {
+            config.removeCategory(config.getCategory("mana_refinery"));
+        }
+        if (config.hasCategory("mana_refinery_version")) {
+            config.removeCategory(config.getCategory("mana_refinery_version"));
+        }
+        if (config.hasCategory("recipes")
+                && config.getCategory("recipes").containsKey("mana_refinery_version")) {
+            config.getCategory("recipes").remove("mana_refinery_version");
+        }
+        manaRefineryRecipeLines = config.getStringList("recipes", "mana_refinery",
+                ManaRefineryRecipes.DEFAULT_RECIPE_LINES,
+                "Mana refinery recipes. Format: <input>*amount|<output>*amount[,<output>*amount...]|energy. "
+                        + "Input and output may be <mod:item> or <ore:oreName>; multiple outputs are comma-separated. "
+                        + "The machine stores 200 mana and consumes 1 mana per tick; "
+                        + "energy is therefore the run duration in ticks. "
+                        + "For an ore output, the candidate with the fewest ore-dictionary "
+                        + "names is selected. A missing input skips the line; unavailable "
+                        + "output entries are omitted, and the line is kept when at least "
+                        + "one product is available. This list is authoritative; changes "
+                        + "take effect after restarting the game/server.");
+        manaRefineryRecipeLines = ManaRefineryRecipes.migrateLegacyLines(
+                manaRefineryRecipeLines);
+        // Persist corrected/migrated recipe data back to the config file.
         monoRecipeLines = config.getStringList("recipes", "mono_recipes",
                 MonoRecipes.DEFAULT_RECIPE_LINES,
                 "Mono recipes. Format: <core>|<input>,<input>,...|<output>. "
@@ -125,6 +162,7 @@ public class ConfigLoader
                 + ", scrollIconAnimated=" + scrollIconAnimated
                 + ", scrollIconAnimationSpeed=" + scrollIconAnimationSpeed
                 + ", analyzerRecipes=" + analyzerRecipeLines.length
+                + ", manaRefineryRecipes=" + manaRefineryRecipeLines.length
                 + ", monoRecipes=" + monoRecipeLines.length);
     }
 }

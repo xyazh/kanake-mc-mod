@@ -1,6 +1,6 @@
 package com.xyazh.kanake.block.blocks.manatable;
 
-import com.xyazh.kanake.block.ModBlocks;
+import com.xyazh.kanake.Kanake;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.client.resources.I18n;
@@ -12,7 +12,6 @@ import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.EnumHand;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.text.ITextComponent;
 import net.minecraft.util.text.TextComponentString;
 import net.minecraft.world.World;
 import net.minecraftforge.fml.relauncher.Side;
@@ -26,6 +25,16 @@ import java.util.Random;
 public class BlockTableCoreMono extends BlockTableMono{
     public BlockTableCoreMono(String name, Material material, Class<? extends TileManaWithForeverEntity> tileEntityClass) {
         super(name, material, tileEntityClass);
+        if (!Kanake.proxy.isServer()) {
+            this.bindTileRender();
+        }
+    }
+
+    @SideOnly(Side.CLIENT)
+    protected void bindTileRender() {
+        net.minecraftforge.fml.client.registry.ClientRegistry.bindTileEntitySpecialRenderer(
+                TileTableCoreMono.class,
+                new com.xyazh.kanake.block.blocks.manatable.render.RenderTileTableCoreMono());
     }
 
     @Nullable
@@ -56,6 +65,8 @@ public class BlockTableCoreMono extends BlockTableMono{
     @SideOnly(Side.CLIENT)
     public void addInformation(@Nonnull ItemStack stack, @Nullable World player, List<String> tooltip, @Nonnull ITooltipFlag advanced){
         tooltip.add(I18n.format("tile.mono.desc"));
+        tooltip.add(I18n.format("tile.mono.desc.1"));
+        tooltip.add(I18n.format("tile.mono.desc.2"));
         super.addInformation(stack, player, tooltip, advanced);
     }
 }

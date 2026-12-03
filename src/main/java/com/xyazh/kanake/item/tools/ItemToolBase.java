@@ -3,6 +3,7 @@ package com.xyazh.kanake.item.tools;
 import com.xyazh.kanake.Kanake;
 import com.xyazh.kanake.item.ModItems;
 import com.xyazh.kanake.util.IHasModel;
+import com.xyazh.kanake.util.IHasOreDict;
 import net.minecraft.block.Block;
 import net.minecraft.client.util.ITooltipFlag;
 import net.minecraft.item.ItemStack;
@@ -14,7 +15,7 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 import java.util.List;
 import java.util.Set;
 
-public class ItemToolBase extends ItemTool implements IHasModel {
+public class ItemToolBase extends ItemTool implements IHasModel, IHasOreDict {
     protected boolean glitters = false;
     public String[] oreDictName = {};
     String name;
@@ -31,6 +32,11 @@ public class ItemToolBase extends ItemTool implements IHasModel {
     public ItemToolBase setOreDict(String[] oreDictName){
         this.oreDictName = oreDictName;
         return this;
+    }
+
+    @Override
+    public String[] getOreDictNames() {
+        return this.oreDictName == null ? new String[0] : this.oreDictName;
     }
 
 

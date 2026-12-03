@@ -19,6 +19,8 @@ tile.solar_mana_furnace.name=日光魔力聚焦炉
 tile.solar_mana_furnace.desc=白天且上方无遮挡时缓慢产生魔力
 tile.solar_mana_furnace.desc.1=内部魔力只能提取，不能输入
 tile.mono.desc=注入元素之力
+tile.mono.desc.1=可缓存 2000 魔力；运行时每 tick 消耗 1 魔力，魔力不足时配方失败
+tile.mono.desc.2=用魔力接收器/换能器或潜行使用魔力容器充能
 tile.mono.name=台座核心
 tile.mono_table.name=展示台
 tile.pure_hana.name=纯净水晶花
@@ -330,6 +332,12 @@ tile.mana_analyzer.desc.1=右击放入一个物品；空手右击取出一个产
 tile.mana_analyzer.desc.2=配方位于 config/kanake.cfg 的 mana_analyzer.recipes 列表中。
 tile.mana_analyzer.desc.3=可使用魔力接收器或魔力容器为其补充魔力。
 
+tile.mana_refinery.name=魔力精炼炉
+tile.mana_refinery.desc=内部魔力容量 200；运行时每 tick 消耗 1 魔力，配方第三列为总耗能。
+tile.mana_refinery.desc.1=右击放入原料（可一次放入多个）；空手右击优先取产物，产物为空时取输入并中止配方；物流只能抽取产物槽，运行中仍可继续输入同类原料。
+tile.mana_refinery.desc.2=配方位于 config/kanake.cfg 的 recipes.mana_refinery 列表。
+tile.mana_refinery.desc.3=输入/输出支持矿辞；矿辞产物优先选择带矿辞最少的物品，缺少对应矿辞的配方会被跳过。
+
 item.ice_concept.name=冰的概念
 item.fire_concept.name=火的概念
 item.speed_concept.name=速度的概念
@@ -349,3 +357,8 @@ tile.plant_accelerator.desc=内部魔力容量 200；每 tick 消耗 5 魔力，
 tile.plant_accelerator.desc.1=顶部是平面：外圈边框、中间湿润耕地，可直接种植作物；成熟后自动收获并重置为幼苗阶段。
 tile.plant_accelerator.desc.2=收获物会输入相邻容器；没有空间时掉落在地。
 tile.plant_accelerator.desc.3=默认开启；收到红石信号时暂停工作。
+
+jei.kanake.mana_analyzer=魔力分析仪
+jei.kanake.mana_refinery=魔力精炼炉
+jei.kanake.mana_refinery.energy=耗能：%d 魔力
+jei.kanake.mono=台座合成

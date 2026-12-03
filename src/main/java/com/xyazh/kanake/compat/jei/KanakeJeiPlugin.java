@@ -1,0 +1,61 @@
+package com.xyazh.kanake.compat.jei;
+
+import com.xyazh.kanake.block.ModBlocks;
+import com.xyazh.kanake.recipes.analyzer.AnalyzerRecipe;
+import com.xyazh.kanake.recipes.analyzer.AnalyzerRecipeManager;
+import com.xyazh.kanake.recipes.mono.MonoRecipe;
+import com.xyazh.kanake.recipes.mono.MonoRecipeManager;
+import com.xyazh.kanake.recipes.refinery.ManaRefineryRecipe;
+import com.xyazh.kanake.recipes.refinery.ManaRefineryRecipeManager;
+import mezz.jei.api.IModPlugin;
+import mezz.jei.api.IModRegistry;
+import mezz.jei.api.JEIPlugin;
+import mezz.jei.api.recipe.IRecipeCategoryRegistration;
+import net.minecraft.item.ItemStack;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Optional JEI integration. JEI loads this class only when JEI itself is
+ * installed; the base mod has no hard dependency on JEI.
+ */
+@JEIPlugin
+public class KanakeJeiPlugin implements IModPlugin {
+    @Override
+    public void registerCategories(IRecipeCategoryRegistration registration) {
+        registration.addRecipeCategories(
+                new AnalyzerRecipeCategory(registration.getJeiHelpers().getGuiHelper()),
+                new MonoRecipeCategory(registration.getJeiHelpers().getGuiHelper()),
+                new ManaRefineryRecipeCategory(registration.getJeiHelpers().getGuiHelper()));
+    }
+
+    @Override
+    public void register(IModRegistry registry) {
+        List<AnalyzerRecipeWrapper> analyzerRecipes = new ArrayList<>();
+        for (AnalyzerRecipe recipe : AnalyzerRecipeManager.getRecipes()) {
+            analyzerRecipes.add(new AnalyzerRecipeWrapper(recipe));
+        }
+        registry.addRecipes(analyzerRecipes, AnalyzerRecipeCategory.UID);
+        registry.addRecipeCatalyst(new ItemStack(ModBlocks.MANA_ANALYZER),
+                AnalyzerRecipeCategory.UID);
+
+        List<MonoRecipeWrapper> monoRecipes = new ArrayList<>();
+        for (MonoRecipe recipe : MonoRecipeManager.getRecipes()) {
+            monoRecipes.add(new MonoRecipeWrapper(recipe));
+        }
+        registry.addRecipes(monoRecipes, MonoRecipeCategory.UID);
+        registry.addRecipeCatalyst(new ItemStack(ModBlocks.MONO),
+                MonoRecipeCategory.UID);
+        registry.addRecipeCatalyst(new ItemStack(ModBlocks.T_MONO),
+                MonoRecipeCategory.UID);
+
+        List<ManaRefineryRecipeWrapper> refineryRecipes = new ArrayList<>();
+        for (ManaRefineryRecipe recipe : ManaRefineryRecipeManager.getRecipes()) {
+            refineryRecipes.add(new ManaRefineryRecipeWrapper(recipe));
+        }
+        registry.addRecipes(refineryRecipes, ManaRefineryRecipeCategory.UID);
+        registry.addRecipeCatalyst(new ItemStack(ModBlocks.MANA_REFINERY),
+                ManaRefineryRecipeCategory.UID);
+    }
+}

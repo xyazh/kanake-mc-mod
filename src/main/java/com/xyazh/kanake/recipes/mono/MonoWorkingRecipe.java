@@ -43,6 +43,19 @@ public class MonoWorkingRecipe {
         return (!(isFail||isFinish))&&(!this.map.isEmpty());
     }
 
+    /**
+     * 是否还有尚未完成的台座工作槽。最后一个槽完成后无需再消耗魔力，
+     * 下一 tick 直接走收尾/产出流程。
+     */
+    public boolean hasPendingWork() {
+        for (RecipeSlot slot : this.map.values()) {
+            if (slot.time > 0) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     protected void onFinish() {
         this.isFinish = true;
         this.invalidStructureTicks = 0;
@@ -61,6 +74,13 @@ public class MonoWorkingRecipe {
             this.recipe.onFail(this);
         }
         this.interrupt();
+    }
+
+    /**
+     * 由台座核心调用：运行期间魔力不足时与原料被取走一样，立即判定失败。
+     */
+    public void fail() {
+        this.onFail();
     }
 
     /**

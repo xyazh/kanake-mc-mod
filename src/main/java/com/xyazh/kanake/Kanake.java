@@ -13,6 +13,7 @@ import com.xyazh.kanake.recipes.analyzer.AnalyzerRecipes;
 import com.xyazh.kanake.recipes.brewing.MyBrewing;
 import com.xyazh.kanake.recipes.furnace.MyFurnace;
 import com.xyazh.kanake.recipes.mono.MonoRecipes;
+import com.xyazh.kanake.recipes.refinery.ManaRefineryRecipes;
 import com.xyazh.kanake.util.Reference;
 import com.xyazh.kanake.world.ModWorlds;
 import net.minecraftforge.fml.common.Loader;
@@ -102,6 +103,7 @@ public class Kanake
             ModParticles.appendAllParticlesToMyMap();
         }
         ModGuis.registerGuis();
+        RegistryHandler.registerOreDictionary();
         // Pre-init normally registers this already. Calling it here as well is
         // harmless and covers unusual load orders where the mod instance was
         // not available during preInit.
@@ -113,6 +115,7 @@ public class Kanake
         RegistryHandler.postInitReg();
         MonoRecipes.reload();
         AnalyzerRecipes.reload();
+        ManaRefineryRecipes.reload();
         MyBrewing.addBrewingRecipes();
         MyFurnace.addFurnaceRecipes();
     }

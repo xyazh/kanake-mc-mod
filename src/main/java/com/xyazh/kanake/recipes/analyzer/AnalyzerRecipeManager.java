@@ -3,6 +3,8 @@ package com.xyazh.kanake.recipes.analyzer;
 import net.minecraft.item.ItemStack;
 
 import javax.annotation.Nullable;
+import java.util.Collection;
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -44,5 +46,9 @@ public final class AnalyzerRecipeManager {
 
     public static int size() {
         return RECIPES.size();
+    }
+
+    public static Collection<AnalyzerRecipe> getRecipes() {
+        return Collections.unmodifiableCollection(RECIPES.values());
     }
 }

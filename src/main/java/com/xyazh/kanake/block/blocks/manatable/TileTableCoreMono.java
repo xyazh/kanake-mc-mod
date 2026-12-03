@@ -1,23 +1,44 @@
 package com.xyazh.kanake.block.blocks.manatable;
 
-import com.xyazh.kanake.block.blocks.manastorage.TileManaStorage;
+import com.xyazh.kanake.api.IManaStorage;
 import com.xyazh.kanake.entity.EntitySpawnParticle;
 import com.xyazh.kanake.recipes.mono.MonoRecipeManager;
 import com.xyazh.kanake.recipes.mono.MonoRecipe;
 import com.xyazh.kanake.recipes.mono.MonoWorkingRecipe;
-import com.xyazh.kanake.util.PublicBlockPos;
+import net.minecraft.block.state.IBlockState;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.tileentity.TileEntity;
+import net.minecraft.network.NetworkManager;
+import net.minecraft.network.play.server.SPacketUpdateTileEntity;
+import net.minecraftforge.common.util.Constants;
 
 import javax.annotation.Nonnull;
 import java.util.LinkedList;
 
-public class TileTableCoreMono extends TileTableCheckStructMono {
+public class TileTableCoreMono extends TileTableCheckStructMono implements IManaStorage {
+    public static final double MAX_MANA = 2000.0D;
+    public static final double MANA_PER_TICK = 1.0D;
+
     public EntitySpawnParticle particle = null;
     public final MonoWorkingRecipe monoWorkingRecipe = new MonoWorkingRecipe(this);
     public boolean shouldFindRecipe = true;
+    protected double manaStored = 0.0D;
+    private boolean shouldSyncMana = true;
+
+    @Override
+    public double getManaStored() {
+        return this.manaStored;
+    }
+
+    @Override
+    public double getMaxManaStored() {
+        return MAX_MANA;
+    }
+
+    public boolean isWorking() {
+        return this.monoWorkingRecipe.isWorking();
+    }
 
     @Override
     public void update() {
@@ -28,11 +49,21 @@ public class TileTableCoreMono extends TileTableCheckStructMono {
         if (!this.isInited) {
             return;
         }
+        this.trySyncMana();
         this.selectWorkStatus();
     }
 
     protected void selectWorkStatus() {
         if (this.monoWorkingRecipe.isWorking()) {
+            // The core is the single mana buffer for the whole altar. Every
+            // tick with pending pedestal work consumes one mana. Running out
+            // of mana is treated exactly like an input being removed
+            // mid-recipe: the recipe fails immediately.
+            if (this.monoWorkingRecipe.hasPendingWork()
+                    && !this.consumeMana(MANA_PER_TICK)) {
+                this.monoWorkingRecipe.fail();
+                return;
+            }
             this.monoWorkingRecipe.doWork();
             if (this.monoWorkingRecipe.isWorking()) {
                 this.workParticle(Integer.MAX_VALUE);
@@ -41,6 +72,36 @@ public class TileTableCoreMono extends TileTableCheckStructMono {
             this.findingRecipe();
         }
     }
+
+    private boolean consumeMana(double amount) {
+        if (this.manaStored + 0.000001D < amount) {
+            return false;
+        }
+        this.manaStored -= amount;
+        if (this.manaStored < 0.0D) {
+            this.manaStored = 0.0D;
+        }
+        this.markManaDirty();
+        return true;
+    }
+
+    private void markManaDirty() {
+        this.markDirty();
+        if (this.world != null && !this.world.isRemote) {
+            this.shouldSyncMana = true;
+        }
+    }
+
+    private void trySyncMana() {
+        if (this.world == null || this.world.isRemote || !this.shouldSyncMana) {
+            return;
+        }
+        this.shouldSyncMana = false;
+        IBlockState state = this.world.getBlockState(this.pos);
+        this.world.notifyBlockUpdate(this.pos, state, state,
+                Constants.BlockFlags.SEND_TO_CLIENTS);
+    }
+
 
     @Override
     protected void onStructureChanged(boolean valid) {
@@ -75,6 +136,76 @@ public class TileTableCoreMono extends TileTableCheckStructMono {
         return true;
     }
 
+    @Override
+    public boolean isFull() {
+        return this.manaStored >= MAX_MANA;
+    }
+
+    @Override
+    public void setFull() {
+        if (this.manaStored != MAX_MANA) {
+            this.manaStored = MAX_MANA;
+            this.markManaDirty();
+        }
+    }
+
+    @Override
+    public boolean isManaEmpty() {
+        return this.manaStored <= 0.0D;
+    }
+
+    @Override
+    public void clearMana() {
+        if (this.manaStored != 0.0D) {
+            this.manaStored = 0.0D;
+            this.markManaDirty();
+        }
+    }
+
+    @Override
+    public double remain() {
+        return MAX_MANA - this.manaStored;
+    }
+
+    @Override
+    public boolean canWork(Object object) {
+        return true;
+    }
+
+    /**
+     * The core only accepts mana. Working progress consumes it; external
+     * transmitters must not drain the altar's buffer.
+     */
+    @Override
+    public boolean canExtract(Object object) {
+        return false;
+    }
+
+    @Override
+    public double receiveMana(double n) {
+        if (n <= 0.0D || this.isFull()) {
+            return Math.max(0.0D, n);
+        }
+        double accepted = Math.min(n, MAX_MANA - this.manaStored);
+        this.manaStored += accepted;
+        this.markManaDirty();
+        return n - accepted;
+    }
+
+    @Override
+    public double extractMana(double n) {
+        return 0.0D;
+    }
+
+    @Override
+    public void setManaStored(double n) {
+        double clamped = Math.max(0.0D, Math.min(MAX_MANA, n));
+        if (this.manaStored != clamped) {
+            this.manaStored = clamped;
+            this.markManaDirty();
+        }
+    }
+
     public void workParticle(int age) {
         if (this.particle != null) {
             return;
@@ -103,12 +234,44 @@ public class TileTableCoreMono extends TileTableCheckStructMono {
     public void readFromNBT(@Nonnull NBTTagCompound compound) {
         super.readFromNBT(compound);
         this.monoWorkingRecipe.readFromNBT(compound);
+        this.manaStored = Math.max(0.0D, Math.min(MAX_MANA,
+                compound.getDouble("manaStored")));
+        this.shouldSyncMana = true;
     }
 
     @Nonnull
     public NBTTagCompound writeToNBT(@Nonnull NBTTagCompound compound) {
         super.writeToNBT(compound);
         compound = this.monoWorkingRecipe.writeToNBT(compound);
+        compound.setDouble("manaStored", this.manaStored);
         return compound;
+    }
+
+    @Override
+    public SPacketUpdateTileEntity getUpdatePacket() {
+        // Regular synchronization only needs the mana value for the TESR;
+        // the full NBT is still sent as the initial chunk update tag.
+        NBTTagCompound compound = new NBTTagCompound();
+        compound.setDouble("manaStored", this.manaStored);
+        return new SPacketUpdateTileEntity(this.pos, 1, compound);
+    }
+
+    @Override
+    public void onDataPacket(NetworkManager net, SPacketUpdateTileEntity pkt) {
+        if (pkt.getNbtCompound() != null) {
+            this.manaStored = Math.max(0.0D, Math.min(MAX_MANA,
+                    pkt.getNbtCompound().getDouble("manaStored")));
+        }
+    }
+
+    @Nonnull
+    @Override
+    public NBTTagCompound getUpdateTag() {
+        return this.writeToNBT(new NBTTagCompound());
+    }
+
+    @Override
+    public void handleUpdateTag(@Nonnull NBTTagCompound tag) {
+        this.readFromNBT(tag);
     }
 }

@@ -76,10 +76,14 @@ dependencies {
     //compileOnly(files("./libs/GalacticraftCore-Dev-1.12.2-4.0.2.261.jar"))
     //compileOnly(files("./libs/Galacticraft-Planets-Dev-1.12.2-4.0.2.261.jar"))
     //compileOnly(files("./libs/industrialcraft-2-2.8.100-ex112-dev.jar"))
-    //compileOnly(files("./libs/jei_1.12.2-4.13.1.220.jar"))
+    // JEI is optional: only the JEI plugin classes reference its API.
+    // Maven equivalent: mezz.jei:jei_1.12.2:${jei_version}
+    compileOnly(files("./libs/jei_1.12.2-${jei_version}.jar"))
     compileOnly(files("./libs/Baubles-1.12-1.5.2-deobf.jar"))
-    // at runtime, use the full JEI jar
-    //runtime "mezz.jei:jei_1.12.2-4.13.1.220"
+    // JEI is compile-only here; players install JEI and its CodeChickenLib
+    // dependency separately. Keeping JEI off the dev runtime classpath also
+    // avoids CodeChickenLib's MCP-remapper initialization in a ForgeGradle
+    // development client.
     // The Baubles jar only exists in ./libs, no maven repository provides it.
     // The old "baubles:Baubles-1.12-1.5.2-deobf" coordinate cannot be resolved
     // (it breaks runClient and IDE import).
@@ -88,6 +92,10 @@ dependencies {
 
 
 repositories {
+    // JEI Maven repositories; local ./libs jars are used by the dependency
+    // block above so offline builds do not depend on these services.
+    maven { url = "https://dvs1.progwml6.com/files/maven/" }
+    maven { url = "https://maven.blamejared.com/" }
 }
 
 // Replace ${version} / ${mcversion} placeholders in mcmod.info, otherwise FML reports

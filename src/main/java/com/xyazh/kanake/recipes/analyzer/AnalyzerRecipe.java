@@ -35,6 +35,11 @@ public class AnalyzerRecipe {
         return this.inputSpec;
     }
 
+    @Nonnull
+    public Ingredient getInput() {
+        return this.input;
+    }
+
     public boolean matches(@Nonnull ItemStack stack) {
         return !stack.isEmpty() && this.input.apply(stack);
     }

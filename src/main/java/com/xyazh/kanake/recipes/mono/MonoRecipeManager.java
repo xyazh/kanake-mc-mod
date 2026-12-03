@@ -16,6 +16,10 @@ public class MonoRecipeManager {
     public static void clear() {
         RECIPES.clear();
     }
+
+    public static Collection<MonoRecipe> getRecipes() {
+        return java.util.Collections.unmodifiableCollection(RECIPES.values());
+    }
     @Nullable
     public static MonoRecipe findRecipe(ItemStack coreItem, LinkedList<TileTableMono> tableMonos, World world, TileEntity te, LinkedList<TileTableMono> outMonos){
         LinkedList<ItemStack> itemStackList = new LinkedList<>();
