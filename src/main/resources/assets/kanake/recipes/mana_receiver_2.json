@@ -10,13 +10,15 @@
       "item": "kanake:mana_transmitter_1"
     },
     "L": {
-      "item": "minecraft:dye",
-      "data": 4
+      "type": "forge:ore_dict",
+      "ore": "gemLapis"
     },
     "G": {
-      "item": "minecraft:glass"
+      "type": "forge:ore_dict",
+      "ore": "blockGlass"
     },
     "M": {
+      "type": "kanake:ignore_nbt",
       "item": "kanake:mana_gem"
     }
   },

@@ -7,13 +7,16 @@
   ],
   "key": {
     "R": {
-      "item": "kanake:harmonium_crystal_rod"
+      "type": "forge:ore_dict",
+      "ore": "rodHarmoniumCrystal"
     },
     "G": {
-      "item": "minecraft:glass_pane"
+      "type": "forge:ore_dict",
+      "ore": "paneGlass"
     },
     "P": {
-      "item": "kanake:harmonium_crystal_plate"
+      "type": "forge:ore_dict",
+      "ore": "plateHarmoniumCrystal"
     }
   },
   "result": {

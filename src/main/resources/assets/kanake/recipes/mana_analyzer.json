@@ -7,12 +7,14 @@
   ],
   "key": {
     "G": {
-      "item": "minecraft:glass_pane"
+      "type": "forge:ore_dict",
+      "ore": "paneGlass"
     },
     "C": {
       "item": "kanake:mana_circuit"
     },
     "M": {
+      "type": "kanake:ignore_nbt",
       "item": "kanake:mana_container"
     },
     "F": {

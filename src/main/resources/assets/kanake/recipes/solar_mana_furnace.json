@@ -7,16 +7,20 @@
   ],
   "key": {
     "G": {
-      "item": "minecraft:gold_ingot"
+      "type": "forge:ore_dict",
+      "ore": "ingotGold"
     },
     "F": {
-      "item": "minecraft:glowstone"
+      "type": "forge:ore_dict",
+      "ore": "blockGlowstone"
     },
     "D": {
-      "item": "minecraft:glass"
+      "type": "forge:ore_dict",
+      "ore": "blockGlass"
     },
     "P": {
-      "item": "kanake:harmonium_crystal_pure_plate"
+      "type": "forge:ore_dict",
+      "ore": "platePureHarmoniumCrystal"
     },
     "B": {
       "item": "kanake:mana_stove"

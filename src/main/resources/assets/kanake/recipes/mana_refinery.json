@@ -16,6 +16,7 @@
       "item": "kanake:harmonium_crystal_fire"
     },
     "M": {
+      "type": "kanake:ignore_nbt",
       "item": "kanake:mana_container"
     },
     "E": {

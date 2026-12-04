@@ -5,6 +5,7 @@
       "item": "kanake:machine_frame"
     },
     {
+      "type": "kanake:ignore_nbt",
       "item": "kanake:mana_container_big"
     }
   ],

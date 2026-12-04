@@ -7,10 +7,12 @@
   ],
   "key": {
     "M": {
-      "item": "kanake:crystal_magic"
+      "type": "forge:ore_dict",
+      "ore": "gemElemental"
     },
     "X": {
-      "item": "minecraft:glowstone_dust"
+      "type": "forge:ore_dict",
+      "ore": "dustGlowstone"
     }
   },
   "result": {

@@ -7,7 +7,8 @@
   ],
   "key": {
     "#": {
-      "item": "kanake:ws_ingot"
+      "type": "forge:ore_dict",
+      "ore": "ingotWs"
     },
     "|": {
       "type": "forge:ore_dict",

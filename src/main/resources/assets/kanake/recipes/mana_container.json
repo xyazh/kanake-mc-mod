@@ -7,13 +7,15 @@
   ],
   "key": {
     "S": {
+      "type": "kanake:ignore_nbt",
       "item": "kanake:mana_gem"
     },
     "M": {
       "item": "kanake:dust_magic"
     },
     "L": {
-      "item": "minecraft:lapis_block"
+      "type": "forge:ore_dict",
+      "ore": "blockLapis"
     }
   },
   "result": {

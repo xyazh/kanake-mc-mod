@@ -10,12 +10,15 @@
       "item": "kanake:mana_receiver_2"
     },
     "L": {
-      "item": "minecraft:lapis_block"
+      "type": "forge:ore_dict",
+      "ore": "blockLapis"
     },
     "G": {
-      "item": "minecraft:glass"
+      "type": "forge:ore_dict",
+      "ore": "blockGlass"
     },
     "M": {
+      "type": "kanake:ignore_nbt",
       "item": "kanake:mana_gem"
     }
   },

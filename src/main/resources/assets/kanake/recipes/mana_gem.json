@@ -7,13 +7,15 @@
   ],
   "key": {
     "R": {
-      "item": "minecraft:redstone"
+      "type": "forge:ore_dict",
+      "ore": "dustRedstone"
     },
     "M": {
       "item": "kanake:dust_magic"
     },
     "P": {
-      "item": "kanake:harmonium_crystal_pure"
+      "type": "forge:ore_dict",
+      "ore": "gemPureHarmoniumCrystal"
     }
   },
   "result": {

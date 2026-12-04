@@ -7,15 +7,18 @@
   ],
   "key": {
     "G": {
-      "item": "minecraft:gold_ingot"
+      "type": "forge:ore_dict",
+      "ore": "ingotGold"
     },
     "F": {
-      "item": "minecraft:dirt"
+      "type": "forge:ore_dict",
+      "ore": "dirt"
     },
     "C": {
       "item": "kanake:mana_circuit"
     },
     "M": {
+      "type": "kanake:ignore_nbt",
       "item": "kanake:mana_container"
     },
     "E": {

@@ -7,19 +7,24 @@
   ],
   "key": {
     "F": {
-      "item": "kanake:crystal_fire"
+      "type": "forge:ore_dict",
+      "ore": "gemFireElemental"
     },
     "E": {
-      "item": "kanake:crystal_end"
+      "type": "forge:ore_dict",
+      "ore": "gemEnderElemental"
     },
     "G": {
-      "item": "minecraft:glowstone_dust"
+      "type": "forge:ore_dict",
+      "ore": "dustGlowstone"
     },
     "M": {
-      "item": "kanake:crystal_magic"
+      "type": "forge:ore_dict",
+      "ore": "gemElemental"
     },
     "I": {
-      "item": "kanake:crystal_ice"
+      "type": "forge:ore_dict",
+      "ore": "gemIceElemental"
     }
   },
   "result": {

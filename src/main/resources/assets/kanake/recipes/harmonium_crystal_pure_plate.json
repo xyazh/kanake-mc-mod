@@ -5,7 +5,8 @@
   ],
   "key": {
     "P": {
-      "item": "kanake:harmonium_crystal_pure"
+      "type": "forge:ore_dict",
+      "ore": "gemPureHarmoniumCrystal"
     }
   },
   "result": {

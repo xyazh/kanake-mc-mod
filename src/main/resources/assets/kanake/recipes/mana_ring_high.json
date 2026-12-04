@@ -7,12 +7,14 @@
   ],
   "key": {
     "M": {
-      "item": "kanake:ws_magic_nugget"
+      "type": "forge:ore_dict",
+      "ore": "nuggetMagicIron"
     },
     "L": {
       "item": "kanake:mana_ring_low"
     },
     "C": {
+      "type": "kanake:ignore_nbt",
       "item": "kanake:mana_container"
     }
   },

@@ -7,16 +7,19 @@
   ],
   "key": {
     "P": {
-      "item": "kanake:harmonium_crystal_pure"
+      "type": "forge:ore_dict",
+      "ore": "gemPureHarmoniumCrystal"
     },
     "R": {
-      "item": "minecraft:redstone"
+      "type": "forge:ore_dict",
+      "ore": "dustRedstone"
     },
     "M": {
       "item": "kanake:dust_magic"
     },
     "G": {
-      "item": "kanake:gold_plate"
+      "type": "forge:ore_dict",
+      "ore": "plateGold"
     }
   },
   "result": {

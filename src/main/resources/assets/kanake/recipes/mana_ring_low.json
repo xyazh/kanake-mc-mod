@@ -7,9 +7,11 @@
   ],
   "key": {
     "N": {
-      "item": "kanake:ws_nugget"
+      "type": "forge:ore_dict",
+      "ore": "nuggetWs"
     },
     "S": {
+      "type": "kanake:ignore_nbt",
       "item": "kanake:mana_gem"
     }
   },

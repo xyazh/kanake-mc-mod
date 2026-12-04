@@ -7,10 +7,12 @@
   ],
   "key": {
     "M": {
-      "item": "kanake:crystal_magic"
+      "type": "forge:ore_dict",
+      "ore": "gemElemental"
     },
     "X": {
-      "item": "minecraft:ender_eye"
+      "type": "forge:ore_dict",
+      "ore": "enderEye"
     }
   },
   "result": {

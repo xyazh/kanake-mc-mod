@@ -14,9 +14,11 @@
       "item": "kanake:mana_circuit"
     },
     "P": {
-      "item": "kanake:harmonium_crystal_pure"
+      "type": "forge:ore_dict",
+      "ore": "gemPureHarmoniumCrystal"
     },
     "M": {
+      "type": "kanake:ignore_nbt",
       "item": "kanake:mana_container"
     },
     "F": {

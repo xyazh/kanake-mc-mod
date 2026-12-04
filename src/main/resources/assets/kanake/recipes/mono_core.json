@@ -7,15 +7,18 @@
   ],
   "key": {
     "P": {
-      "item": "kanake:harmonium_crystal_plate"
+      "type": "forge:ore_dict",
+      "ore": "plateHarmoniumCrystal"
     },
     "C": {
       "item": "kanake:mana_circuit"
     },
     "G": {
-      "item": "minecraft:glass_pane"
+      "type": "forge:ore_dict",
+      "ore": "paneGlass"
     },
     "B": {
+      "type": "kanake:ignore_nbt",
       "item": "kanake:mana_container_big"
     },
     "T": {

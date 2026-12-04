@@ -2,21 +2,27 @@
   "type": "minecraft:crafting_shapeless",
   "ingredients": [
     {
+      "type": "kanake:ignore_nbt",
       "item": "kanake:mana_container"
     },
     {
+      "type": "kanake:ignore_nbt",
       "item": "kanake:mana_container"
     },
     {
+      "type": "kanake:ignore_nbt",
       "item": "kanake:mana_container"
     },
     {
+      "type": "kanake:ignore_nbt",
       "item": "kanake:mana_container"
     },
     {
+      "type": "kanake:ignore_nbt",
       "item": "kanake:mana_container"
     },
     {
+      "type": "kanake:ignore_nbt",
       "item": "kanake:mana_container"
     }
   ],

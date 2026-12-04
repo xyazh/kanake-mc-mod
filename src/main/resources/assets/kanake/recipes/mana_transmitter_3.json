@@ -10,12 +10,15 @@
       "item": "kanake:mana_transmitter_2"
     },
     "R": {
-      "item": "minecraft:redstone_block"
+      "type": "forge:ore_dict",
+      "ore": "blockRedstone"
     },
     "G": {
-      "item": "minecraft:glass"
+      "type": "forge:ore_dict",
+      "ore": "blockGlass"
     },
     "M": {
+      "type": "kanake:ignore_nbt",
       "item": "kanake:mana_gem"
     }
   },

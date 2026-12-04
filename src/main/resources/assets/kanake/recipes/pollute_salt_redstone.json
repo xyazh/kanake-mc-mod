@@ -7,19 +7,24 @@
   ],
   "key": {
     "F": {
-      "item": "kanake:crystal_fire"
+      "type": "forge:ore_dict",
+      "ore": "gemFireElemental"
     },
     "E": {
-      "item": "kanake:crystal_end"
+      "type": "forge:ore_dict",
+      "ore": "gemEnderElemental"
     },
     "R": {
-      "item": "minecraft:redstone"
+      "type": "forge:ore_dict",
+      "ore": "dustRedstone"
     },
     "M": {
-      "item": "kanake:crystal_magic"
+      "type": "forge:ore_dict",
+      "ore": "gemElemental"
     },
     "I": {
-      "item": "kanake:crystal_ice"
+      "type": "forge:ore_dict",
+      "ore": "gemIceElemental"
     }
   },
   "result": {

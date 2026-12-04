@@ -27,6 +27,33 @@
 			},
 			"ascending_south": {
 				"model": "rail_raised_sw"
+			},
+			"south_east": {
+				"model": "rail_curved",
+				"textures": {
+					"rail": "kanake:blocks/ws_powered_rail/curved"
+				}
+			},
+			"south_west": {
+				"model": "rail_curved",
+				"textures": {
+					"rail": "kanake:blocks/ws_powered_rail/curved"
+				},
+				"y": 90
+			},
+			"north_west": {
+				"model": "rail_curved",
+				"textures": {
+					"rail": "kanake:blocks/ws_powered_rail/curved"
+				},
+				"y": 180
+			},
+			"north_east": {
+				"model": "rail_curved",
+				"textures": {
+					"rail": "kanake:blocks/ws_powered_rail/curved"
+				},
+				"y": 270
 			}
 		}
 	}

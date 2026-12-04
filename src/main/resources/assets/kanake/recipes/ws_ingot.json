@@ -7,7 +7,8 @@
   ],
   "key": {
     "*": {
-      "item": "kanake:ws_nugget"
+      "type": "forge:ore_dict",
+      "ore": "nuggetWs"
     }
   },
   "result": {

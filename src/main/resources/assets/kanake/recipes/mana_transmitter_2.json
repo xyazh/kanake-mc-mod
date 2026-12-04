@@ -10,12 +10,15 @@
       "item": "kanake:mana_receiver_1"
     },
     "R": {
-      "item": "minecraft:redstone"
+      "type": "forge:ore_dict",
+      "ore": "dustRedstone"
     },
     "G": {
-      "item": "minecraft:glass"
+      "type": "forge:ore_dict",
+      "ore": "blockGlass"
     },
     "M": {
+      "type": "kanake:ignore_nbt",
       "item": "kanake:mana_gem"
     }
   },

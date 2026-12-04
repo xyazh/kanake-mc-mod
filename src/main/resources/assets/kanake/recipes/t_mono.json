@@ -7,13 +7,16 @@
   ],
   "key": {
     "P": {
-      "item": "kanake:harmonium_crystal_plate"
+      "type": "forge:ore_dict",
+      "ore": "plateHarmoniumCrystal"
     },
     "Q": {
-      "item": "minecraft:quartz_block"
+      "type": "forge:ore_dict",
+      "ore": "blockQuartz"
     },
     "N": {
-      "item": "kanake:nether_quartz_plate"
+      "type": "forge:ore_dict",
+      "ore": "plateNetherQuartz"
     }
   },
   "result": {

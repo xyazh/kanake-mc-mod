@@ -89,6 +89,8 @@ public class RegistryHandler {
 		}
         registerPlantOres();
         registerWoolOres();
+        registerVanillaOres();
+
 
 
 		Kanake.logger.info("Registered " + count + " ore dictionary entries.");
@@ -102,6 +104,46 @@ public class RegistryHandler {
             }
         }
     }
+
+    /**
+     * Adds the standard ore-dictionary aliases used by the workbench recipes.
+     * Forge already registers most of these, but duplicate registration is
+     * harmless and this also covers packs that omit a particular alias.
+     */
+    private static void registerVanillaOres() {
+        registerOreBlock("blockGlass", Blocks.GLASS);
+        registerOreBlock("paneGlass", Blocks.GLASS_PANE);
+        registerOreBlock("dirt", Blocks.DIRT);
+        registerOreBlock("obsidian", Blocks.OBSIDIAN);
+        registerOreBlock("blockRedstone", Blocks.REDSTONE_BLOCK);
+        registerOreBlock("blockGlowstone", Blocks.GLOWSTONE);
+        registerOreBlock("blockLapis", Blocks.LAPIS_BLOCK);
+        registerOreStack("ingotGold", new ItemStack(Items.GOLD_INGOT));
+        registerOreStack("ingotIron", new ItemStack(Items.IRON_INGOT));
+        registerOreStack("dustRedstone", new ItemStack(Items.REDSTONE));
+        registerOreStack("dustGlowstone", new ItemStack(Items.GLOWSTONE_DUST));
+        registerOreStack("gemLapis", new ItemStack(Items.DYE, 1, 4));
+        registerOreStack("feather", new ItemStack(Items.FEATHER));
+        registerOreStack("slimeball", new ItemStack(Items.SLIME_BALL));
+        registerOreStack("enderEye", new ItemStack(Items.ENDER_EYE));
+        registerOreBlock("blockQuartz", Blocks.QUARTZ_BLOCK);
+        registerOreStack("gemQuartz", new ItemStack(Items.QUARTZ));
+    }
+
+    private static void registerOreBlock(String name, Block block) {
+        Item item = Item.getItemFromBlock(block);
+        if (item != null) {
+            registerOreStack(name,
+                    new ItemStack(item, 1, OreDictionary.WILDCARD_VALUE));
+        }
+    }
+
+    private static void registerOreStack(String name, ItemStack stack) {
+        if (stack != null && !stack.isEmpty()) {
+            OreDictionary.registerOre(name, stack);
+        }
+    }
+
 
 
     /**
@@ -175,6 +217,8 @@ public class RegistryHandler {
 
 	public static void preInitRegistries(FMLPreInitializationEvent event)
 	{
+
+
 		//ModEntityInit.registerEntities();
 	}
 

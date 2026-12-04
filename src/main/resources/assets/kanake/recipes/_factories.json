@@ -1,0 +1,5 @@
+{
+  "ingredients": {
+    "ignore_nbt": "com.xyazh.kanake.recipes.ingredient.IgnoreNbtIngredientFactory"
+  }
+}
