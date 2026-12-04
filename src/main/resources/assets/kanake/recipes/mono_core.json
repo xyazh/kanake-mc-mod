@@ -1,0 +1,31 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "PCP",
+    "GBG",
+    "TFT"
+  ],
+  "key": {
+    "P": {
+      "item": "kanake:harmonium_crystal_plate"
+    },
+    "C": {
+      "item": "kanake:mana_circuit"
+    },
+    "G": {
+      "item": "minecraft:glass_pane"
+    },
+    "B": {
+      "item": "kanake:mana_container_big"
+    },
+    "T": {
+      "item": "kanake:t_mono"
+    },
+    "F": {
+      "item": "kanake:machine_frame"
+    }
+  },
+  "result": {
+    "item": "kanake:mono"
+  }
+}

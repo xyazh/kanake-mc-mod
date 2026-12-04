@@ -45,7 +45,7 @@ public class ModCreativeTab {
         @SideOnly(Side.CLIENT)
         public ItemStack getTabIconItem()
         {
-            return new ItemStack(ModItems.PURE_HARMONIUM_CRYSTAL);
+            return new ItemStack(ModItems.HARMONIUM_CRYSTAL);
         }
     };
 

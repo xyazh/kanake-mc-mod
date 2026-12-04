@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "PRP",
+    "GMG",
+    "PRP"
+  ],
+  "key": {
+    "P": {
+      "item": "kanake:harmonium_crystal_pure"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    },
+    "G": {
+      "item": "minecraft:glass"
+    },
+    "M": {
+      "item": "kanake:mana_gem"
+    }
+  },
+  "result": {
+    "item": "kanake:mana_transmitter_1"
+  }
+}

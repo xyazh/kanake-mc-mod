@@ -1,0 +1,31 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "FCF",
+    "HMH",
+    "EXE"
+  ],
+  "key": {
+    "F": {
+      "item": "minecraft:furnace"
+    },
+    "C": {
+      "item": "kanake:mana_circuit"
+    },
+    "H": {
+      "item": "kanake:harmonium_crystal_fire"
+    },
+    "M": {
+      "item": "kanake:mana_container"
+    },
+    "E": {
+      "item": "kanake:harmonium_crystal_end"
+    },
+    "X": {
+      "item": "kanake:machine_frame"
+    }
+  },
+  "result": {
+    "item": "kanake:mana_refinery"
+  }
+}

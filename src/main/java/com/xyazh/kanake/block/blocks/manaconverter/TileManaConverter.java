@@ -3,8 +3,6 @@ package com.xyazh.kanake.block.blocks.manaconverter;
 import cofh.redstoneflux.api.IEnergyReceiver;
 import com.xyazh.kanake.api.IManaStorage;
 import com.xyazh.kanake.block.blocks.TileManaStorageBase;
-import ic2.api.energy.tile.IEnergyEmitter;
-import ic2.api.energy.tile.IEnergySink;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.network.NetworkManager;
 import net.minecraft.network.play.server.SPacketUpdateTileEntity;
@@ -13,7 +11,6 @@ import net.minecraft.util.EnumFacing;
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.energy.CapabilityEnergy;
 import net.minecraftforge.energy.EnergyStorage;
-import net.minecraftforge.fml.common.Loader;
 import net.minecraftforge.fml.common.Optional;
 
 import javax.annotation.Nonnull;
@@ -30,11 +27,12 @@ import javax.annotation.Nullable;
  * <pre>1 mana = 120 FE = 120 RF = 30 EU</pre>
  *
  * <p>FE and RF use the same internal unit. RF is accepted through the
- * RedstoneFlux API, and IC2 EU is accepted through {@link IEnergySink}
- * (1 EU = 4 FE-equivalent units). Produced mana is pushed into any adjacent
- * {@link IManaStorage} immediately; leftovers stay in the internal buffer.
- * The internal mana can also be extracted by mana transmitters through the
- * normal {@link IManaStorage} interface.</p>
+ * RedstoneFlux API. When IC2 is installed, the optional
+ * {@code TileManaConverterIc2} subclass accepts EU through IC2's energy
+ * network (1 EU = 4 FE-equivalent units). Produced mana is pushed into any
+ * adjacent {@link IManaStorage} immediately; leftovers stay in the internal
+ * buffer. The internal mana can also be extracted by mana transmitters
+ * through the normal {@link IManaStorage} interface.</p>
  *
  * <p>All energy inputs are input-only: the energy capability never allows
  * external extraction. Likewise, external mana insertion is rejected so the
@@ -42,10 +40,8 @@ import javax.annotation.Nullable;
  */
 @Optional.Interface(iface = "cofh.redstoneflux.api.IEnergyReceiver",
         modid = "redstoneflux", striprefs = true)
-@Optional.Interface(iface = "ic2.api.energy.tile.IEnergySink",
-        modid = "ic2", striprefs = true)
 public class TileManaConverter extends TileManaStorageBase
-        implements IEnergyReceiver, IEnergySink {
+        implements IEnergyReceiver {
     /** 2000 mana * 120 FE/mana. */
     public static final int FE_CAPACITY = 240000;
     public static final int FE_RECEIVE_PER_TICK = 240000;
@@ -56,8 +52,6 @@ public class TileManaConverter extends TileManaStorageBase
 
     private final ConverterEnergyStorage energyStorage = new ConverterEnergyStorage();
     private boolean working = false;
-    private boolean ic2Registered = false;
-    private boolean ic2RegistrationChecked = false;
 
     public TileManaConverter() {
         super();
@@ -74,36 +68,6 @@ public class TileManaConverter extends TileManaStorageBase
 
     public boolean isWorking() {
         return this.working;
-    }
-
-    /**
-     * IC2 tiles have to be added to the EnergyNet after they are placed. The
-     * helper class is only loaded when IC2 is present, so a missing IC2 API
-     * never prevents this tile entity from loading.
-     */
-    private void tryRegisterIc2() {
-        if (this.ic2Registered || this.ic2RegistrationChecked) {
-            return;
-        }
-        if (this.world == null || this.world.isRemote) {
-            return;
-        }
-        this.ic2RegistrationChecked = true;
-        if (!Loader.isModLoaded("ic2")) {
-            return;
-        }
-        Ic2Compat.register(this);
-        this.ic2Registered = true;
-    }
-
-    private void unregisterIc2() {
-        if (!this.ic2Registered) {
-            return;
-        }
-        this.ic2Registered = false;
-        if (Loader.isModLoaded("ic2")) {
-            Ic2Compat.unregister(this);
-        }
     }
 
     /**
@@ -126,22 +90,7 @@ public class TileManaConverter extends TileManaStorageBase
     }
 
     @Override
-    public void invalidate() {
-        this.unregisterIc2();
-        super.invalidate();
-    }
-
-    @Override
-    public void onChunkUnload() {
-        this.unregisterIc2();
-        super.onChunkUnload();
-    }
-
-    @Override
     public void update() {
-        if (this.world != null && !this.world.isRemote) {
-            this.tryRegisterIc2();
-        }
         super.update();
         if (this.world == null || this.world.isRemote) {
             return;
@@ -307,33 +256,24 @@ public class TileManaConverter extends TileManaStorageBase
         return this.energyStorage.receiveEnergy(maxReceive, simulate);
     }
 
-    // IC2 EU receiver. 30 EU are equivalent to 120 FE, hence one mana.
-    @Override
-    @Optional.Method(modid = "ic2")
-    public double getDemandedEnergy() {
+    /**
+     * EU helper used by the optional IC2 subclass. 30 EU are equivalent to
+     * 120 FE, hence one mana.
+     */
+    public double getDemandedEu() {
         int freeFe = this.energyStorage.getMaxEnergyStored()
                 - this.energyStorage.getEnergyStored();
         int acceptedFe = Math.min(freeFe, FE_RECEIVE_PER_TICK);
         return acceptedFe / (double) FE_PER_EU;
     }
 
-    @Override
-    @Optional.Method(modid = "ic2")
-    public int getSinkTier() {
-        return 5;
-    }
-
-    @Override
-    @Optional.Method(modid = "ic2")
-    public double injectEnergy(EnumFacing directionFrom, double amount, double voltage) {
+    /**
+     * Accepts EU and returns the amount that could not be accepted, matching
+     * IC2's {@code IEnergySink#injectEnergy} contract.
+     */
+    public double injectEu(double amount) {
         double acceptedEu = this.receiveEuEnergy(amount, false);
         return Math.max(0.0D, amount - acceptedEu);
-    }
-
-    @Override
-    @Optional.Method(modid = "ic2")
-    public boolean acceptsEnergyFrom(IEnergyEmitter emitter, EnumFacing directionFrom) {
-        return true;
     }
 
     @Override

@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "kanake:machine_frame"
+    },
+    {
+      "item": "kanake:mana_container_big"
+    }
+  ],
+  "result": {
+    "item": "kanake:mana_storage"
+  }
+}

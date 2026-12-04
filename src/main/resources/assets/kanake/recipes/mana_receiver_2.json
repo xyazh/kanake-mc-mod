@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "TLT",
+    "GMG",
+    "TLT"
+  ],
+  "key": {
+    "T": {
+      "item": "kanake:mana_transmitter_1"
+    },
+    "L": {
+      "item": "minecraft:dye",
+      "data": 4
+    },
+    "G": {
+      "item": "minecraft:glass"
+    },
+    "M": {
+      "item": "kanake:mana_gem"
+    }
+  },
+  "result": {
+    "item": "kanake:mana_receiver_2"
+  }
+}

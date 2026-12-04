@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "QPQ",
+    "RQR",
+    "R R"
+  ],
+  "key": {
+    "Q": {
+      "item": "kanake:nether_quartz_plate"
+    },
+    "P": {
+      "item": "kanake:harmonium_crystal_plate"
+    },
+    "R": {
+      "item": "kanake:nether_quartz_rod"
+    }
+  },
+  "result": {
+    "item": "kanake:mono_table"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " N ",
+    "N N",
+    " S "
+  ],
+  "key": {
+    "N": {
+      "item": "kanake:ws_nugget"
+    },
+    "S": {
+      "item": "kanake:mana_gem"
+    }
+  },
+  "result": {
+    "item": "kanake:mana_ring_low"
+  }
+}

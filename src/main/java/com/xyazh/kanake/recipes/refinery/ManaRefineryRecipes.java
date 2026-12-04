@@ -15,6 +15,9 @@ import com.xyazh.kanake.common.ConfigLoader;
 public final class ManaRefineryRecipes {
     public static final String QUARTZ_TO_HARMONIUM =
             "<ore:gemQuartz>*4.0|<kanake:harmonium_crystal>*1.0|200";
+    /** Pollution salt is refined into two magic dust. */
+    public static final String POLLUTION_TO_MAGIC_DUST =
+            "<kanake:pollute_salt>*1.0|<kanake:dust_magic>*2.0|100";
     /**
      * The old default incorrectly produced a pure crystal from four quartz.
      * It is migrated on load so existing config files pick up the correction.
@@ -30,6 +33,7 @@ public final class ManaRefineryRecipes {
             // Harmonium crystal conversion.
             "<kanake:harmonium_crystal>*2.0|<kanake:harmonium_crystal_pure>*1.0|200",
             QUARTZ_TO_HARMONIUM,
+            POLLUTION_TO_MAGIC_DUST,
 
             // Vanilla ores. Ingot/gem yields are doubled compared to a furnace.
             "<ore:oreIron>*1.0|<ore:ingotIron>*2.0|100",

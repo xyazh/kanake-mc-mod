@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "GCG",
+    "GMG",
+    "GFG"
+  ],
+  "key": {
+    "G": {
+      "item": "minecraft:glass_pane"
+    },
+    "C": {
+      "item": "kanake:mana_circuit"
+    },
+    "M": {
+      "item": "kanake:mana_container"
+    },
+    "F": {
+      "item": "kanake:machine_frame"
+    }
+  },
+  "result": {
+    "item": "kanake:mana_analyzer"
+  }
+}

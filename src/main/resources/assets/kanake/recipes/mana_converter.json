@@ -1,0 +1,28 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "RCR",
+    "HMH",
+    "HXH"
+  ],
+  "key": {
+    "R": {
+      "item": "minecraft:redstone_block"
+    },
+    "C": {
+      "item": "kanake:mana_circuit"
+    },
+    "H": {
+      "item": "kanake:harmonium_crystal_magic"
+    },
+    "M": {
+      "item": "kanake:mana_container_big"
+    },
+    "X": {
+      "item": "kanake:mana_stove"
+    }
+  },
+  "result": {
+    "item": "kanake:mana_converter"
+  }
+}

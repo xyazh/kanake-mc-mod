@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "MMM",
+    "MXM",
+    "MMM"
+  ],
+  "key": {
+    "M": {
+      "item": "kanake:crystal_magic"
+    },
+    "X": {
+      "item": "minecraft:slime_ball"
+    }
+  },
+  "result": {
+    "item": "kanake:magic_crystal_3",
+    "count": 8
+  }
+}

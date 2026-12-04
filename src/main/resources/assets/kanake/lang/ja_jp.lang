@@ -139,3 +139,8 @@ tile.mana_analyzer.desc=アイテムを分析して素材を生成します。
 tile.mana_analyzer.desc.1=右クリックで投入します。素手で右クリックすると取り出します。
 tile.mana_analyzer.desc.2=実行にはマナが必要です。
 tile.mana_analyzer.desc.3=マナ容器やレシーバーでマナを補給できます。
+
+tile.machine_frame.name=機械フレーム
+tile.machine_frame.desc=機械共通の底面、角柱、ガラスで構成された空洞のフレームです。
+item.mana_circuit.name=マナ回路
+item.gold_plate.name=金板

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "MMM",
+    "M M",
+    "MXM"
+  ],
+  "key": {
+    "M": {
+      "item": "kanake:ws_magic_nugget"
+    },
+    "X": {
+      "item": "kanake:slime_core_end"
+    }
+  },
+  "result": {
+    "item": "kanake:fly_necklace"
+  }
+}

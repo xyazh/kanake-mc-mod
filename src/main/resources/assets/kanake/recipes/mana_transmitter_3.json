@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "TRT",
+    "GMG",
+    "TRT"
+  ],
+  "key": {
+    "T": {
+      "item": "kanake:mana_transmitter_2"
+    },
+    "R": {
+      "item": "minecraft:redstone_block"
+    },
+    "G": {
+      "item": "minecraft:glass"
+    },
+    "M": {
+      "item": "kanake:mana_gem"
+    }
+  },
+  "result": {
+    "item": "kanake:mana_transmitter_3"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "GFG",
+    "GDG",
+    "PBP"
+  ],
+  "key": {
+    "G": {
+      "item": "minecraft:gold_ingot"
+    },
+    "F": {
+      "item": "minecraft:glowstone"
+    },
+    "D": {
+      "item": "minecraft:glass"
+    },
+    "P": {
+      "item": "kanake:harmonium_crystal_pure_plate"
+    },
+    "B": {
+      "item": "kanake:mana_stove"
+    }
+  },
+  "result": {
+    "item": "kanake:solar_mana_furnace"
+  }
+}

@@ -10,6 +10,9 @@ import com.xyazh.kanake.recipes.mono.MonoRecipe;
 import com.xyazh.kanake.recipes.mono.MonoRecipeManager;
 import com.xyazh.kanake.recipes.refinery.ManaRefineryRecipe;
 import com.xyazh.kanake.recipes.refinery.ManaRefineryRecipeManager;
+import com.xyazh.kanake.recipes.shaper.ShaperRecipe;
+import com.xyazh.kanake.recipes.shaper.ShaperRecipeManager;
+import com.xyazh.kanake.recipes.shaper.ShaperRecipes;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.IModRegistry;
 import mezz.jei.api.JEIPlugin;
@@ -31,7 +34,8 @@ public class KanakeJeiPlugin implements IModPlugin {
                 new AnalyzerRecipeCategory(registration.getJeiHelpers().getGuiHelper()),
                 new MonoRecipeCategory(registration.getJeiHelpers().getGuiHelper()),
                 new ManaRefineryRecipeCategory(registration.getJeiHelpers().getGuiHelper()),
-                new InscriberRecipeCategory(registration.getJeiHelpers().getGuiHelper()));
+                new InscriberRecipeCategory(registration.getJeiHelpers().getGuiHelper()),
+                new ShaperRecipeCategory(registration.getJeiHelpers().getGuiHelper()));
     }
 
     @Override
@@ -75,5 +79,16 @@ public class KanakeJeiPlugin implements IModPlugin {
         registry.addRecipes(inscriberRecipes, InscriberRecipeCategory.UID);
         registry.addRecipeCatalyst(new ItemStack(ModBlocks.MANA_INSCRIBER),
                 InscriberRecipeCategory.UID);
+
+        if (ShaperRecipeManager.size() == 0) {
+            ShaperRecipes.reload();
+        }
+        List<ShaperRecipeWrapper> shaperRecipes = new ArrayList<>();
+        for (ShaperRecipe recipe : ShaperRecipeManager.getRecipes()) {
+            shaperRecipes.add(new ShaperRecipeWrapper(recipe));
+        }
+        registry.addRecipes(shaperRecipes, ShaperRecipeCategory.UID);
+        registry.addRecipeCatalyst(new ItemStack(ModBlocks.MANA_SHAPER),
+                ShaperRecipeCategory.UID);
     }
 }

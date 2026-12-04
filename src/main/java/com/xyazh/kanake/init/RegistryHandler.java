@@ -7,7 +7,10 @@ import com.xyazh.kanake.util.IHasModel;
 import com.xyazh.kanake.util.IHasOreDict;
 import net.minecraft.block.Block;
 import net.minecraft.enchantment.Enchantment;
+import net.minecraft.init.Blocks;
+import net.minecraft.init.Items;
 import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
 import net.minecraft.world.WorldType;
 import net.minecraftforge.client.event.ModelRegistryEvent;
 import net.minecraftforge.event.RegistryEvent;
@@ -84,8 +87,59 @@ public class RegistryHandler {
 				}
 			}
 		}
+        registerPlantOres();
+        registerWoolOres();
+
+
 		Kanake.logger.info("Registered " + count + " ore dictionary entries.");
 	}
+
+    private static void registerWoolOres() {
+        Item wool = Item.getItemFromBlock(Blocks.WOOL);
+        if (wool != null) {
+            for (int meta = 0; meta < 16; ++meta) {
+                OreDictionary.registerOre("wool", new ItemStack(wool, 1, meta));
+            }
+        }
+    }
+
+
+    /**
+     * Makes the "plant" ore dictionary useful for the pure crystal flower
+     * recipe without depending on another mod. Wildcard metadata registers all
+     * colour/subtypes of flowers, saplings and tall grass.
+     */
+    private static void registerPlantOres() {
+        registerPlantBlock(Blocks.SAPLING);
+        registerPlantBlock(Blocks.RED_FLOWER);
+        registerPlantBlock(Blocks.YELLOW_FLOWER);
+        registerPlantBlock(Blocks.DOUBLE_PLANT);
+        registerPlantBlock(Blocks.TALLGRASS);
+        registerPlantBlock(Blocks.REEDS);
+        registerPlantBlock(Blocks.CACTUS);
+        registerPlantBlock(Blocks.WATERLILY);
+        registerPlantBlock(Blocks.BROWN_MUSHROOM);
+        registerPlantBlock(Blocks.RED_MUSHROOM);
+        registerPlantBlock(Blocks.DEADBUSH);
+        registerPlantStack(new ItemStack(Items.WHEAT_SEEDS));
+        registerPlantStack(new ItemStack(Items.BEETROOT_SEEDS));
+        registerPlantStack(new ItemStack(Items.MELON_SEEDS));
+        registerPlantStack(new ItemStack(Items.PUMPKIN_SEEDS));
+    }
+
+    private static void registerPlantBlock(Block block) {
+        Item item = Item.getItemFromBlock(block);
+        if (item != null) {
+            registerPlantStack(new ItemStack(item, 1, OreDictionary.WILDCARD_VALUE));
+        }
+    }
+
+    private static void registerPlantStack(ItemStack stack) {
+        if (stack != null && !stack.isEmpty()) {
+            OreDictionary.registerOre("plant", stack);
+        }
+    }
+
 
 	@SubscribeEvent
 	public static void onBlockRegister(RegistryEvent.Register<Block> event) {

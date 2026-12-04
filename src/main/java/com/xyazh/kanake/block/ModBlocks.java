@@ -13,8 +13,10 @@ import com.xyazh.kanake.block.blocks.analyzer.BlockManaAnalyzer;
 import com.xyazh.kanake.block.blocks.manaconverter.BlockManaConverter;
 import com.xyazh.kanake.block.blocks.refinery.BlockManaRefinery;
 import com.xyazh.kanake.block.blocks.inscriber.BlockManaInscriber;
+import com.xyazh.kanake.block.blocks.shaper.BlockManaShaper;
 import com.xyazh.kanake.block.blocks.plantaccelerator.BlockPlantAccelerator;
 import com.xyazh.kanake.block.blocks.manastove.BlockManaStove;
+import com.xyazh.kanake.block.blocks.machineframe.BlockMachineFrame;
 import com.xyazh.kanake.block.blocks.solarmana.BlockSolarManaFurnace;
 import com.xyazh.kanake.block.blocks.manatable.*;
 import com.xyazh.kanake.block.blocks.rail.WSRailBase;
@@ -104,6 +106,13 @@ public class ModBlocks {
 
 	public static final Block MANA_INSCRIBER = new BlockManaInscriber("mana_inscriber", Material.ROCK)
 			.setCreativeTab(ModCreativeTab.KNK_MACHINES);
+
+	public static final Block MANA_SHAPER = new BlockManaShaper("mana_shaper", Material.ROCK)
+			.setCreativeTab(ModCreativeTab.KNK_MACHINES);
+    public static final Block MACHINE_FRAME = new BlockMachineFrame("machine_frame")
+            .setCreativeTab(ModCreativeTab.KNK_MACHINES);
+
+
 
 	public static final Block PLANT_ACCELERATOR = new BlockPlantAccelerator("plant_accelerator", Material.ROCK)
 			.setCreativeTab(ModCreativeTab.KNK_MACHINES);

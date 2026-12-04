@@ -54,6 +54,26 @@ public final class InscriberRecipes {
             THAUMCRAFT_CELESTIAL_NOTES_COPY
     };
 
+    /**
+     * Concept crystals are used as templates to transmute one crystal type
+     * into another. The template's number is its break chance; the input and
+     * output are one crystal each.
+     */
+    public static final String[] CONCEPT_TRANSMUTATION_RECIPES = {
+            "<kanake:fire_concept>*1.0|<kanake:crystal_ice>*1.0|<kanake:crystal_fire>*1.0|100",
+            "<kanake:fire_concept>*0.5|<kanake:crystal_end>*1.0|<kanake:crystal_fire>*1.0|100",
+            "<kanake:fire_concept>*0.0|<kanake:crystal_magic>*1.0|<kanake:crystal_fire>*1.0|100",
+            "<kanake:ice_concept>*1.0|<kanake:crystal_fire>*1.0|<kanake:crystal_ice>*1.0|100",
+            "<kanake:ice_concept>*0.5|<kanake:crystal_end>*1.0|<kanake:crystal_ice>*1.0|100",
+            "<kanake:ice_concept>*0.0|<kanake:crystal_magic>*1.0|<kanake:crystal_ice>*1.0|100",
+            "<kanake:magic_concept>*0.5|<kanake:crystal_fire>*1.0|<kanake:crystal_magic>*1.0|100",
+            "<kanake:magic_concept>*0.5|<kanake:crystal_ice>*1.0|<kanake:crystal_magic>*1.0|100",
+            "<kanake:magic_concept>*0.0|<kanake:crystal_end>*1.0|<kanake:crystal_magic>*1.0|100",
+            "<kanake:spacetime_concept>*0.5|<kanake:crystal_fire>*1.0|<kanake:crystal_end>*1.0|100",
+            "<kanake:spacetime_concept>*0.5|<kanake:crystal_ice>*1.0|<kanake:crystal_end>*1.0|100",
+            "<kanake:spacetime_concept>*0.0|<kanake:crystal_magic>*1.0|<kanake:crystal_end>*1.0|100"
+    };
+
     private static final String LEGACY_ENCHANTED_BOOK_COPY =
             "<minecraft:enchanted_book>*0.2|<minecraft:experience_bottle>*1.0,<ore:gemElemental>*1.0,<minecraft:writable_book>*1.0|<minecraft:enchanted_book>*1.0|1500";
     private static final String LEGACY_FILLED_MAP_COPY =
@@ -126,8 +146,9 @@ public final class InscriberRecipes {
     }
 
     /**
-     * Converts old default lines to the current layout and appends special copy
-     * recipes when they are missing. Customized lines are left untouched.
+     * Converts old default lines to the current layout. Existing configs are
+     * never extended with new defaults; users must delete the config or add a
+     * line manually to pick up a new default recipe.
      */
     public static String[] migrateLegacyLines(String[] lines) {
         if (lines == null) {
@@ -143,33 +164,37 @@ public final class InscriberRecipes {
             if (line.contains("srparasites:vector_map")) {
                 continue;
             }
+            // Concept transmutation is a magic-shaper feature. Remove lines
+            // that an earlier build may have appended to the inscriber config.
+            if (isConceptTransmutationRecipe(line)) {
+                continue;
+            }
             String replacement = LEGACY_LINES.get(line.trim());
             result.add(replacement != null ? replacement : line);
         }
-        appendIfMissing(result, "minecraft:enchanted_book", ENCHANTED_BOOK_COPY);
-        appendIfMissing(result, "minecraft:filled_map", FILLED_MAP_COPY);
-        appendIfMissing(result, "minecraft:written_book", WRITTEN_BOOK_COPY);
-        appendIfMissing(result, "twilightforest:filled_magic_map", TWILIGHT_MAGIC_MAP_COPY);
-        appendIfMissing(result, "twilightforest:filled_maze_map", TWILIGHT_MAZE_MAP_COPY);
-        appendIfMissing(result, "galacticraftcore:schematic", GALACTICRAFT_CORE_SCHEMATIC_COPY);
-        appendIfMissing(result, "galacticraftplanets:schematic", GALACTICRAFT_PLANETS_SCHEMATIC_COPY);
-        appendIfMissing(result, "thaumcraft:celestial_notes", THAUMCRAFT_CELESTIAL_NOTES_COPY);
         return result.toArray(new String[0]);
     }
 
-    private static void appendIfMissing(List<String> lines, String marker, String recipe) {
-        for (String line : lines) {
-            if (line != null && line.contains(marker)) {
-                return;
+    private static boolean isConceptTransmutationRecipe(String line) {
+        if (line == null) {
+            return false;
+        }
+        String trimmed = line.trim();
+        for (String recipe : CONCEPT_TRANSMUTATION_RECIPES) {
+            if (recipe.equals(trimmed)) {
+                return true;
             }
         }
-        lines.add(recipe);
+        return false;
     }
 
     public static void reload() {
         InscriberRecipeManager.clear();
         String[] lines = migrateLegacyLines(ConfigLoader.manaInscriberRecipeLines);
         for (String line : lines) {
+            if (isConceptTransmutationRecipe(line)) {
+                continue;
+            }
             InscriberRecipeManager.addStringRecipe(line);
         }
         Kanake.logger.info("Loaded " + InscriberRecipeManager.size()

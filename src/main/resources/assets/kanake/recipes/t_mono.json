@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " P ",
+    " Q ",
+    "NNN"
+  ],
+  "key": {
+    "P": {
+      "item": "kanake:harmonium_crystal_plate"
+    },
+    "Q": {
+      "item": "minecraft:quartz_block"
+    },
+    "N": {
+      "item": "kanake:nether_quartz_plate"
+    }
+  },
+  "result": {
+    "item": "kanake:t_mono"
+  }
+}

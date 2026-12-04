@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "RGR",
+    "GPG",
+    "RGR"
+  ],
+  "key": {
+    "R": {
+      "item": "kanake:harmonium_crystal_rod"
+    },
+    "G": {
+      "item": "minecraft:glass_pane"
+    },
+    "P": {
+      "item": "kanake:harmonium_crystal_plate"
+    }
+  },
+  "result": {
+    "item": "kanake:machine_frame"
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "WCW",
+    "PMP",
+    "PFP"
+  ],
+  "key": {
+    "W": {
+      "type": "forge:ore_dict",
+      "ore": "wool"
+    },
+    "C": {
+      "item": "kanake:mana_circuit"
+    },
+    "P": {
+      "item": "kanake:harmonium_crystal_pure"
+    },
+    "M": {
+      "item": "kanake:mana_container"
+    },
+    "F": {
+      "item": "kanake:machine_frame"
+    }
+  },
+  "result": {
+    "item": "kanake:mana_inscriber"
+  }
+}

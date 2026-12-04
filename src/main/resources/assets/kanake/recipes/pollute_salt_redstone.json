@@ -1,0 +1,28 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " F ",
+    "ERM",
+    " I "
+  ],
+  "key": {
+    "F": {
+      "item": "kanake:crystal_fire"
+    },
+    "E": {
+      "item": "kanake:crystal_end"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    },
+    "M": {
+      "item": "kanake:crystal_magic"
+    },
+    "I": {
+      "item": "kanake:crystal_ice"
+    }
+  },
+  "result": {
+    "item": "kanake:pollute_salt"
+  }
+}

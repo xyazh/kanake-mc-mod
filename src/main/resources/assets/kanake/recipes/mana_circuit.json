@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "PRP",
+    "MGM",
+    "PRP"
+  ],
+  "key": {
+    "P": {
+      "item": "kanake:harmonium_crystal_pure"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    },
+    "M": {
+      "item": "kanake:dust_magic"
+    },
+    "G": {
+      "item": "kanake:gold_plate"
+    }
+  },
+  "result": {
+    "item": "kanake:mana_circuit"
+  }
+}

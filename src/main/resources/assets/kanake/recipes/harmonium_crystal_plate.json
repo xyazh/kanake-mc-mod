@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "HHH"
+  ],
+  "key": {
+    "H": {
+      "item": "kanake:harmonium_crystal"
+    }
+  },
+  "result": {
+    "item": "kanake:harmonium_crystal_plate"
+  }
+}

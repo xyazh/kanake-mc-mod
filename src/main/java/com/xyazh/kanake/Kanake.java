@@ -15,6 +15,7 @@ import com.xyazh.kanake.recipes.furnace.MyFurnace;
 import com.xyazh.kanake.recipes.inscriber.InscriberRecipes;
 import com.xyazh.kanake.recipes.mono.MonoRecipes;
 import com.xyazh.kanake.recipes.refinery.ManaRefineryRecipes;
+import com.xyazh.kanake.recipes.shaper.ShaperRecipes;
 import com.xyazh.kanake.util.Reference;
 import com.xyazh.kanake.world.ModWorlds;
 import net.minecraftforge.fml.common.Loader;
@@ -118,6 +119,7 @@ public class Kanake
         AnalyzerRecipes.reload();
         ManaRefineryRecipes.reload();
         InscriberRecipes.reload();
+        ShaperRecipes.reload();
         MyBrewing.addBrewingRecipes();
         MyFurnace.addFurnaceRecipes();
     }

@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "RMR",
+    "MPM",
+    "RMR"
+  ],
+  "key": {
+    "R": {
+      "item": "minecraft:redstone"
+    },
+    "M": {
+      "item": "kanake:dust_magic"
+    },
+    "P": {
+      "item": "kanake:harmonium_crystal_pure"
+    }
+  },
+  "result": {
+    "item": "kanake:mana_gem"
+  }
+}

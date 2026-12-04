@@ -46,7 +46,8 @@ public class ModItems {
     public static final Item RUNE = new ItemBase("rune").setCreativeTab(ModCreativeTab.KNK_MATERIALS);
     public static final Item RUNE_EMPTY = new ItemBase("rune_empty").setCreativeTab(ModCreativeTab.KNK_MATERIALS);
     public static final Item RUNE_EMPTY_MAGIC = new ItemEmptyMagicRune("rune_empty_magic").setCreativeTab(ModCreativeTab.KNK_ITEMS);
-    public static final Item BINDING_CRYSTAL = new ItemBindingCrystal("binding_crystal").setCreativeTab(ModCreativeTab.KNK_ITEMS);
+    public static final Item MANA_CIRCUIT = new ItemBase("mana_circuit")
+            .setCreativeTab(ModCreativeTab.KNK_MATERIALS);
 
     // ------------------------------------------------------------------
     // Runes, ordered from the cheapest to the most powerful
@@ -86,16 +87,13 @@ public class ModItems {
     public static final Item HARMONIUM_CRYSTAL = new ItemBase("harmonium_crystal")
             .setOreDict(new String[]{"gemCrystal", "gemQuartz", "gemHarmoniumCrystal"})
             .setCreativeTab(ModCreativeTab.KNK_MATERIALS);
-    public static final Item PURE_HARMONIUM_CRYSTAL = new ItemBase("harmonium_crystal_pure")
-            .setOreDict(new String[]{"gemPureCrystal", "gemPureQuartz", "gemPureHarmoniumCrystal"})
-            .setCreativeTab(ModCreativeTab.KNK_MATERIALS);
     public static final Item HARMONIUM_CRYSTAL_FIRE = new ItemBase("harmonium_crystal_fire").setCreativeTab(ModCreativeTab.KNK_MATERIALS);
     public static final Item HARMONIUM_CRYSTAL_ICE = new ItemBase("harmonium_crystal_ice").setCreativeTab(ModCreativeTab.KNK_MATERIALS);
     public static final Item HARMONIUM_CRYSTAL_MAGIC = new ItemBase("harmonium_crystal_magic").setCreativeTab(ModCreativeTab.KNK_MATERIALS);
     public static final Item HARMONIUM_CRYSTAL_END = new ItemBase("harmonium_crystal_end").setCreativeTab(ModCreativeTab.KNK_MATERIALS);
-    // The legacy shard/slime names are kept for backward compatibility, but
-    // recipes use the gem* aliases because some Forge builds reject the
-    // non-standard prefixes.
+    public static final Item PURE_HARMONIUM_CRYSTAL = new ItemBase("harmonium_crystal_pure")
+            .setOreDict(new String[]{"gemPureCrystal", "gemPureQuartz", "gemPureHarmoniumCrystal"})
+            .setCreativeTab(ModCreativeTab.KNK_MATERIALS);
     public static final Item SLIME_CORE = new ItemBase("slime_core")
             .setOreDict(new String[]{"slimeCore", "coreSlime", "gemSlime", "gemCoreSlime"})
             .setCreativeTab(ModCreativeTab.KNK_MATERIALS);
@@ -115,23 +113,59 @@ public class ModItems {
     public static final Item CRYSTAL_END = new ItemBase("crystal_end")
             .setOreDict(new String[]{"shardEnder", "gemEnder", "gemEnderElemental"})
             .setCreativeTab(ModCreativeTab.KNK_MATERIALS);
+    public static final Item WS_POLLUTE_SALT = new ItemBase("pollute_salt")
+            .setCreativeTab(ModCreativeTab.KNK_MATERIALS);
     public static final Item DUST_MAGIC = new ItemBase("dust_magic")
             .setOreDict(new String[]{"dustMagic"})
             .setCreativeTab(ModCreativeTab.KNK_MATERIALS);
     public static final Item WS_WS_KAKERA = new ItemBase("ws_kakera").setCreativeTab(ModCreativeTab.KNK_MATERIALS);
-    public static final Item WS_WS_INGOT = new ItemBase("ws_ingot").setCreativeTab(ModCreativeTab.KNK_MATERIALS);
-    public static final Item WS_WS_NUGGET = new ItemBase("ws_nugget").setCreativeTab(ModCreativeTab.KNK_MATERIALS);
-    public static final Item WS_WS_PLATE = new ItemBase("ws_plate").setCreativeTab(ModCreativeTab.KNK_MATERIALS);
+    public static final Item WS_WS_INGOT = new ItemBase("ws_ingot")
+            .setOreDict(new String[]{"ingotWs", "ingotWasteIron"})
+            .setCreativeTab(ModCreativeTab.KNK_MATERIALS);
     public static final Item WS_MAGIC_INGOT = new ItemBase("ws_magic_ingot")
-            .setOreDict(new String[]{"ingotThaumium"})
+            .setOreDict(new String[]{"ingotThaumium", "ingotMagicIron"})
+            .setCreativeTab(ModCreativeTab.KNK_MATERIALS);
+    public static final Item WS_WS_NUGGET = new ItemBase("ws_nugget")
+            .setOreDict(new String[]{"nuggetWs", "nuggetWasteIron"})
             .setCreativeTab(ModCreativeTab.KNK_MATERIALS);
     public static final Item WS_MAGIC_NUGGET = new ItemBase("ws_magic_nugget")
-            .setOreDict(new String[]{"nuggetThaumium"})
+            .setOreDict(new String[]{"nuggetThaumium", "nuggetMagicIron"})
+            .setCreativeTab(ModCreativeTab.KNK_MATERIALS);
+    public static final Item WS_WS_PLATE = new ItemBase("ws_plate")
+            .setOreDict(new String[]{"plateWs", "plateWasteIron"})
             .setCreativeTab(ModCreativeTab.KNK_MATERIALS);
     public static final Item WS_MAGIC_PLATE = new ItemBase("ws_magic_plate")
-            .setOreDict(new String[]{"plateThaumium"})
+            .setOreDict(new String[]{"plateThaumium", "plateMagicIron"})
             .setCreativeTab(ModCreativeTab.KNK_MATERIALS);
-    public static final Item WS_POLLUTE_SALT = new ItemBase("pollute_salt").setCreativeTab(ModCreativeTab.KNK_MATERIALS);
+    public static final Item GOLD_PLATE = new ItemBase("gold_plate")
+            .setOreDict(new String[]{"plateGold"})
+            .setCreativeTab(ModCreativeTab.KNK_MATERIALS);
+    public static final Item NETHER_QUARTZ_PLATE = new ItemBase("nether_quartz_plate")
+            .setOreDict(new String[]{"plateNetherQuartz", "plateQuartz", "plateCrystal"})
+            .setCreativeTab(ModCreativeTab.KNK_MATERIALS);
+    public static final Item HARMONIUM_CRYSTAL_PLATE = new ItemBase("harmonium_crystal_plate")
+            .setOreDict(new String[]{"plateHarmoniumCrystal", "plateQuartz", "plateCrystal"})
+            .setCreativeTab(ModCreativeTab.KNK_MATERIALS);
+    public static final Item HARMONIUM_CRYSTAL_PURE_PLATE = new ItemBase("harmonium_crystal_pure_plate")
+            .setOreDict(new String[]{"platePureHarmoniumCrystal", "platePureCrystal","plateHarmoniumCrystal", "plateQuartz", "plateCrystal"})
+            .setCreativeTab(ModCreativeTab.KNK_MATERIALS);
+    public static final Item WS_ROD = new ItemBase("ws_rod")
+            .setOreDict(new String[]{"rodWs", "stickWs", "rodWasteIron", "stickWasteIron"})
+            .setCreativeTab(ModCreativeTab.KNK_MATERIALS);
+    public static final Item WS_MAGIC_ROD = new ItemBase("ws_magic_rod")
+            .setOreDict(new String[]{"rodThaumium", "stickThaumium", "rodMagicIron", "stickMagicIron"})
+            .setCreativeTab(ModCreativeTab.KNK_MATERIALS);
+    public static final Item NETHER_QUARTZ_ROD = new ItemBase("nether_quartz_rod")
+            .setOreDict(new String[]{"rodNetherQuartz", "stickNetherQuartz", "stickQuartz", "rodQuartz", "stickCrystal", "rodCrystal"})
+            .setCreativeTab(ModCreativeTab.KNK_MATERIALS);
+    public static final Item HARMONIUM_CRYSTAL_ROD = new ItemBase("harmonium_crystal_rod")
+            .setOreDict(new String[]{"rodHarmoniumCrystal", "stickHarmoniumCrystal", "stickQuartz", "rodQuartz", "stickCrystal", "rodCrystal"})
+            .setCreativeTab(ModCreativeTab.KNK_MATERIALS);
+    public static final Item HARMONIUM_CRYSTAL_PURE_ROD = new ItemBase("harmonium_crystal_pure_rod")
+            .setOreDict(new String[]{"rodPureHarmoniumCrystal", "stickPureHarmoniumCrystal","rodHarmoniumCrystal", "stickHarmoniumCrystal", "stickQuartz", "rodQuartz", "stickCrystal", "rodCrystal"})
+            .setCreativeTab(ModCreativeTab.KNK_MATERIALS);
+    public static final Item MOLD_PLATE = new ItemBase("mold_plate").setCreativeTab(ModCreativeTab.KNK_MATERIALS);
+    public static final Item MOLD_ROD = new ItemBase("mold_rod").setCreativeTab(ModCreativeTab.KNK_MATERIALS);
 
     // ------------------------------------------------------------------
     // Tools and weapons
@@ -147,14 +181,16 @@ public class ModItems {
     // ------------------------------------------------------------------
     // Mana storage, potions and utility items
     // ------------------------------------------------------------------
-    public static final Item POTION_SMALL_MP = new ItemPotionMp("potion_small_mp", 10).setCreativeTab(ModCreativeTab.KNK_ITEMS);
     public static final Item POTION_MP = new ItemPotionMp("potion_mp", 40).setCreativeTab(ModCreativeTab.KNK_ITEMS);
+    public static final Item POTION_SMALL_MP = new ItemPotionMp("potion_small_mp", 10).setCreativeTab(ModCreativeTab.KNK_ITEMS);
     public static final Item BOTTLE_SMALL = new ItemBase("bottle_small").setCreativeTab(ModCreativeTab.KNK_ITEMS);
     public static final Item MANA_CONTAINER_BIG = new ItemManaContainer("mana_container_big", 1200)
             .setCreativeTab(ModCreativeTab.KNK_ITEMS);
     public static final Item MANA_CONTAINER = new ItemManaContainer("mana_container")
             .setCreativeTab(ModCreativeTab.KNK_ITEMS);
     public static final Item MANA_GEM = new ItemManaContainer("mana_gem", 20)
+            .setCreativeTab(ModCreativeTab.KNK_ITEMS);
+    public static final Item BINDING_CRYSTAL = new ItemBindingCrystal("binding_crystal")
             .setCreativeTab(ModCreativeTab.KNK_ITEMS);
     public static final Item MANA_RING_LOW = new ItemManaRingLow("mana_ring_low")
             .setCreativeTab(ModCreativeTab.KNK_ITEMS);

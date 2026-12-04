@@ -1,0 +1,31 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "GFG",
+    "CMC",
+    "HXH"
+  ],
+  "key": {
+    "G": {
+      "item": "minecraft:gold_ingot"
+    },
+    "F": {
+      "item": "minecraft:furnace"
+    },
+    "C": {
+      "item": "kanake:mana_circuit"
+    },
+    "M": {
+      "item": "kanake:mana_container"
+    },
+    "H": {
+      "item": "kanake:harmonium_crystal"
+    },
+    "X": {
+      "item": "kanake:machine_frame"
+    }
+  },
+  "result": {
+    "item": "kanake:mana_stove"
+  }
+}

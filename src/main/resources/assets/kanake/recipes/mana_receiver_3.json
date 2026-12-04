@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "TLT",
+    "GMG",
+    "TLT"
+  ],
+  "key": {
+    "T": {
+      "item": "kanake:mana_receiver_2"
+    },
+    "L": {
+      "item": "minecraft:lapis_block"
+    },
+    "G": {
+      "item": "minecraft:glass"
+    },
+    "M": {
+      "item": "kanake:mana_gem"
+    }
+  },
+  "result": {
+    "item": "kanake:mana_receiver_3"
+  }
+}

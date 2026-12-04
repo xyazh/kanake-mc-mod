@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "kanake:mana_container"
+    },
+    {
+      "item": "kanake:mana_container"
+    },
+    {
+      "item": "kanake:mana_container"
+    },
+    {
+      "item": "kanake:mana_container"
+    },
+    {
+      "item": "kanake:mana_container"
+    },
+    {
+      "item": "kanake:mana_container"
+    }
+  ],
+  "result": {
+    "item": "kanake:mana_container_big"
+  }
+}

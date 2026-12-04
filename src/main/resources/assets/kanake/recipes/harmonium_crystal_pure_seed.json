@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " H ",
+    "HAH",
+    " H "
+  ],
+  "key": {
+    "H": {
+      "item": "kanake:harmonium_crystal"
+    },
+    "A": {
+      "type": "forge:ore_dict",
+      "ore": "plant"
+    }
+  },
+  "result": {
+    "item": "kanake:pure_hana"
+  }
+}

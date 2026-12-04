@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "kanake:mana_gem"
+    },
+    {
+      "item": "kanake:mana_circuit"
+    }
+  ],
+  "result": {
+    "item": "kanake:binding_crystal"
+  }
+}

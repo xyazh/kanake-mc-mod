@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "kanake:rune_empty"
+    },
+    {
+      "item": "kanake:slime_core_magic"
+    }
+  ],
+  "result": {
+    "item": "kanake:rune_empty_magic"
+  }
+}

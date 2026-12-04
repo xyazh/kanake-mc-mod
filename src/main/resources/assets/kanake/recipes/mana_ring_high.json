@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " M ",
+    "MLM",
+    " C "
+  ],
+  "key": {
+    "M": {
+      "item": "kanake:ws_magic_nugget"
+    },
+    "L": {
+      "item": "kanake:mana_ring_low"
+    },
+    "C": {
+      "item": "kanake:mana_container"
+    }
+  },
+  "result": {
+    "item": "kanake:mana_ring_high"
+  }
+}

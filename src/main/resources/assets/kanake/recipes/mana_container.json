@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "SMS",
+    "SLS",
+    "SMS"
+  ],
+  "key": {
+    "S": {
+      "item": "kanake:mana_gem"
+    },
+    "M": {
+      "item": "kanake:dust_magic"
+    },
+    "L": {
+      "item": "minecraft:lapis_block"
+    }
+  },
+  "result": {
+    "item": "kanake:mana_container"
+  }
+}

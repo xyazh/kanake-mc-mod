@@ -5,6 +5,7 @@ import com.xyazh.kanake.recipes.analyzer.AnalyzerRecipes;
 import com.xyazh.kanake.recipes.mono.MonoRecipes;
 import com.xyazh.kanake.recipes.inscriber.InscriberRecipes;
 import com.xyazh.kanake.recipes.refinery.ManaRefineryRecipes;
+import com.xyazh.kanake.recipes.shaper.ShaperRecipes;
 import net.minecraftforge.common.config.ConfigCategory;
 import net.minecraftforge.common.config.Configuration;
 import net.minecraftforge.common.config.Property;
@@ -74,6 +75,12 @@ public class ConfigLoader
      * The template is not consumed unless its break chance triggers.
      */
     public static String[] manaInscriberRecipeLines = InscriberRecipes.DEFAULT_RECIPE_LINES;
+
+    /**
+     * Magic shaper recipes. Format:
+     * {@code <mold>*breakChance|<input>*count,<input>*count|<product>*count|energy}.
+     */
+    public static String[] shaperRecipeLines = ShaperRecipes.DEFAULT_RECIPE_LINES;
 
     /** Whether runes and emblems are added to chest loot tables. */
     public static boolean chestLootEnabled = true;
@@ -218,6 +225,20 @@ public class ConfigLoader
         // returns a copy, so write the migrated list back to that property to
         // upgrade the config file itself as well.
         saveStringList(config, "mana_inscriber", "recipes", manaInscriberRecipeLines);
+        shaperRecipeLines = config.getStringList("recipes", "mana_shaper",
+                ShaperRecipes.DEFAULT_RECIPE_LINES,
+                "Magic shaper recipes. Format: "
+                        + "<mold>*breakChance|<input>*count,<input>*count|<product>*count|energy. "
+                        + "The mold is kept unless its break chance triggers. Inputs and "
+                        + "products may be <mod:item> or <ore:oreName>. An ore product uses "
+                        + "the candidate with the fewest ore-dictionary names; a line whose "
+                        + "output ore has no item is skipped silently. The machine consumes "
+                        + "1 mana per tick, so energy is the run duration in ticks. "
+                        + "This list is authoritative; changes take effect after restarting "
+                        + "the game/server.");
+        shaperRecipeLines = OreDictMigration.replaceLegacyNames(shaperRecipeLines);
+        shaperRecipeLines = ShaperRecipes.migrateLegacyLines(shaperRecipeLines);
+        saveStringList(config, "mana_shaper", "recipes", shaperRecipeLines);
         chestLootEnabled = config.get("loot", "chestLootEnabled", true,
                 "Add runes and emblems to chest loot tables.").getBoolean();
         chestChanceCommon = clampChance(config.get("loot", "chestChanceCommon", 0.20D,
@@ -253,6 +274,7 @@ public class ConfigLoader
                 + ", analyzerRecipes=" + analyzerRecipeLines.length
                 + ", manaRefineryRecipes=" + manaRefineryRecipeLines.length
                 + ", manaInscriberRecipes=" + manaInscriberRecipeLines.length
+                + ", shaperRecipes=" + shaperRecipeLines.length
                 + ", monoRecipes=" + monoRecipeLines.length
                 + ", chestLootEnabled=" + chestLootEnabled
                 + ", witchLootEnabled=" + witchLootEnabled);

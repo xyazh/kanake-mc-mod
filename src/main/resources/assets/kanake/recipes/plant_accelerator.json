@@ -1,0 +1,31 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "GFG",
+    "CMC",
+    "EXE"
+  ],
+  "key": {
+    "G": {
+      "item": "minecraft:gold_ingot"
+    },
+    "F": {
+      "item": "minecraft:dirt"
+    },
+    "C": {
+      "item": "kanake:mana_circuit"
+    },
+    "M": {
+      "item": "kanake:mana_container"
+    },
+    "E": {
+      "item": "kanake:harmonium_crystal_end"
+    },
+    "X": {
+      "item": "kanake:machine_frame"
+    }
+  },
+  "result": {
+    "item": "kanake:plant_accelerator"
+  }
+}

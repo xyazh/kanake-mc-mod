@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "PLP",
+    "GMG",
+    "PLP"
+  ],
+  "key": {
+    "P": {
+      "item": "kanake:harmonium_crystal_pure"
+    },
+    "L": {
+      "item": "minecraft:dye",
+      "data": 4
+    },
+    "G": {
+      "item": "minecraft:glass"
+    },
+    "M": {
+      "item": "kanake:mana_gem"
+    }
+  },
+  "result": {
+    "item": "kanake:mana_receiver_1"
+  }
+}

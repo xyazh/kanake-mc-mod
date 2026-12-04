@@ -396,6 +396,9 @@ public final class InscriberRecipe {
                 }
                 ItemStack normalized = candidate.copy();
                 normalized.setCount(1);
+                if (normalized.getMetadata() == OreDictionary.WILDCARD_VALUE) {
+                    normalized.setItemDamage(0);
+                }
                 int oreCount = OreDictionary.getOreIDs(normalized).length;
                 String registryName = String.valueOf(
                         Item.REGISTRY.getNameForObject(normalized.getItem()));
