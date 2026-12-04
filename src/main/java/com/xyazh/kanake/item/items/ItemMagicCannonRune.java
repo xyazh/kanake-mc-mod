@@ -28,7 +28,7 @@ import java.util.UUID;
  * Charge-and-release spell scroll. Holding the scroll for the full use duration
  * builds the two arrays, then fires the fixed Magic Cannon beam.
  */
-public class ItemMagicCannonScroll extends ItemBase {
+public class ItemMagicCannonRune extends ItemBase {
     public static final double MANA_COST = 80.0D;
     // Important: do not store the charge entity id in the held ItemStack NBT.
     // Mutating that stack while the item is active makes the client's
@@ -37,7 +37,7 @@ public class ItemMagicCannonScroll extends ItemBase {
     // changing the stack at all.
     private static final Map<UUID, EntityMagicCannonCharge> CHARGES = new HashMap<UUID, EntityMagicCannonCharge>();
 
-    public ItemMagicCannonScroll(String name) {
+    public ItemMagicCannonRune(String name) {
         super(name);
         this.setMaxStackSize(1);
     }
@@ -151,8 +151,8 @@ public class ItemMagicCannonScroll extends ItemBase {
     @SideOnly(Side.CLIENT)
     @Override
     public void addInformation(@Nonnull ItemStack stack, World world, @Nonnull List<String> tooltip, @Nonnull ITooltipFlag flag) {
-        tooltip.add(I18n.format("item.scroll_magic_cannon.desc"));
-        tooltip.add(I18n.format("item.scroll_magic_cannon.desc.1"));
-        tooltip.add(I18n.format("item.scroll_magic_cannon.desc.2"));
+        tooltip.add(I18n.format("item.rune_magic_cannon.desc"));
+        tooltip.add(I18n.format("item.rune_magic_cannon.desc.1"));
+        tooltip.add(I18n.format("item.rune_magic_cannon.desc.2"));
     }
 }

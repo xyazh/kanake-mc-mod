@@ -13,6 +13,7 @@ import net.minecraft.network.NetworkManager;
 import net.minecraft.network.play.server.SPacketUpdateTileEntity;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.NonNullList;
+import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
@@ -38,6 +39,23 @@ public class TileManaAnalyzer extends TileManaStorageBase {
     public TileManaAnalyzer() {
         super();
         this.maxManaStored = MAX_MANA;
+    }
+
+    /**
+     * The input/output items float above the block. Without an expanded render
+     * box the TESR is frustum-culled as soon as the block itself leaves the
+     * view, which made the floating items disappear intermittently.
+     */
+    @Nonnull
+    @Override
+    public AxisAlignedBB getRenderBoundingBox() {
+        return new AxisAlignedBB(
+                this.pos.getX() - 0.5D,
+                this.pos.getY(),
+                this.pos.getZ() - 0.5D,
+                this.pos.getX() + 1.5D,
+                this.pos.getY() + 2.0D,
+                this.pos.getZ() + 1.5D);
     }
 
     public int getProgress() {

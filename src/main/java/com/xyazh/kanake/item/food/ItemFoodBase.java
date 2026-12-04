@@ -18,7 +18,7 @@ public class ItemFoodBase extends ItemFood implements IHasModel {
 		super(amount,saturation,isWolfFood);
 		setUnlocalizedName(name);
 		setRegistryName(name);
-		setCreativeTab(ModCreativeTab.KNK_CREATIVE);
+		setCreativeTab(ModCreativeTab.KNK_ITEMS);
 		ModItems.ITEMS.add(this);
 	}
 

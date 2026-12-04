@@ -1,5 +1,6 @@
 package com.xyazh.kanake.recipes.brewing;
 
+import com.xyazh.kanake.common.OreDictMigration;
 import com.xyazh.kanake.item.ModItems;
 import net.minecraft.init.Items;
 import net.minecraft.init.PotionTypes;
@@ -11,9 +12,9 @@ public class MyBrewing {
     public static void addBrewingRecipes(){
         ItemStack itemStack = new ItemStack(Items.POTIONITEM);
         PotionUtils.addPotionToItemStack(itemStack, PotionTypes.WATER);
-        BrewingRecipeRegistry.addRecipe(itemStack, "shardFire", new ItemStack(ModItems.POTION_MP));
-        BrewingRecipeRegistry.addRecipe(itemStack, "shardIce", new ItemStack(ModItems.POTION_MP));
-        BrewingRecipeRegistry.addRecipe(itemStack, "shardMagic", new ItemStack(ModItems.POTION_MP));
-        BrewingRecipeRegistry.addRecipe(itemStack, "shardEnder", new ItemStack(ModItems.POTION_MP));
+        BrewingRecipeRegistry.addRecipe(itemStack, OreDictMigration.mapName("shardFire"), new ItemStack(ModItems.POTION_MP));
+        BrewingRecipeRegistry.addRecipe(itemStack, OreDictMigration.mapName("shardIce"), new ItemStack(ModItems.POTION_MP));
+        BrewingRecipeRegistry.addRecipe(itemStack, OreDictMigration.mapName("shardMagic"), new ItemStack(ModItems.POTION_MP));
+        BrewingRecipeRegistry.addRecipe(itemStack, OreDictMigration.mapName("shardEnder"), new ItemStack(ModItems.POTION_MP));
     }
 }

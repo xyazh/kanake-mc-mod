@@ -1,6 +1,6 @@
 {
   "parent": "item/handheld",
   "textures": {
-    "layer0": "kanake:items/rune_in_life"
+    "layer0": "kanake:items/rune_magic_cannon"
   }
 }

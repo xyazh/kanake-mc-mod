@@ -24,7 +24,7 @@ public class ItemPotionBase extends ItemPotion implements IHasModel {
         super();
         setUnlocalizedName(name);
         setRegistryName(name);
-        setCreativeTab(ModCreativeTab.KNK_CREATIVE);
+        setCreativeTab(ModCreativeTab.KNK_ITEMS);
         ModItems.ITEMS.add(this);
     }
 

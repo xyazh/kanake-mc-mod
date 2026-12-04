@@ -1,6 +1,6 @@
 {
   "parent": "item/handheld",
   "textures": {
-    "layer0": "kanake:items/rune_ender"
+    "layer0": "kanake:items/rune_guardian_beam"
   }
 }

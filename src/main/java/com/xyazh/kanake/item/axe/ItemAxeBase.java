@@ -22,7 +22,7 @@ public class ItemAxeBase extends ItemAxe implements IHasModel {
 		super(material, damage,speed);
 		setUnlocalizedName(name);
 		setRegistryName(name);
-		setCreativeTab(ModCreativeTab.KNK_CREATIVE);
+		setCreativeTab(ModCreativeTab.KNK_ITEMS);
 		toolMaterial = material;
 		ModItems.ITEMS.add(this);
 	}

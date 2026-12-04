@@ -12,6 +12,7 @@ import com.xyazh.kanake.proxy.ProxyBase;
 import com.xyazh.kanake.recipes.analyzer.AnalyzerRecipes;
 import com.xyazh.kanake.recipes.brewing.MyBrewing;
 import com.xyazh.kanake.recipes.furnace.MyFurnace;
+import com.xyazh.kanake.recipes.inscriber.InscriberRecipes;
 import com.xyazh.kanake.recipes.mono.MonoRecipes;
 import com.xyazh.kanake.recipes.refinery.ManaRefineryRecipes;
 import com.xyazh.kanake.util.Reference;
@@ -116,6 +117,7 @@ public class Kanake
         MonoRecipes.reload();
         AnalyzerRecipes.reload();
         ManaRefineryRecipes.reload();
+        InscriberRecipes.reload();
         MyBrewing.addBrewingRecipes();
         MyFurnace.addFurnaceRecipes();
     }

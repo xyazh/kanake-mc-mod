@@ -10,10 +10,10 @@ import com.xyazh.kanake.common.ConfigLoader;
  */
 public final class AnalyzerRecipes {
     public static final String[] DEFAULT_RECIPE_LINES = {
-            "<ore:shardIce>|<kanake:ice_concept>*0.5",
-            "<ore:shardFire>|<kanake:fire_concept>*0.5",
-            "<ore:shardMagic>|<kanake:magic_concept>*0.5",
-            "<ore:shardEnder>|<kanake:spacetime_concept>*0.5",
+            "<ore:gemIceElemental>|<kanake:ice_concept>*0.5",
+            "<ore:gemFireElemental>|<kanake:fire_concept>*0.5",
+            "<ore:gemMagicElemental>|<kanake:magic_concept>*0.5",
+            "<ore:gemEnderElemental>|<kanake:spacetime_concept>*0.5",
             "<ore:blockIce>|<kanake:ice_concept>*2.0",
             "<ore:rodBlaze>|<kanake:fire_concept>*1.0",
             "<ore:dustMagic>|<kanake:magic_concept>*1.0",

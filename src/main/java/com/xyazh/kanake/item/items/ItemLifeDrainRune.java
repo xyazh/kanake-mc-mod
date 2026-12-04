@@ -17,10 +17,10 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 import javax.annotation.Nonnull;
 import java.util.List;
 
-public class ItemLifeDrainScroll extends ItemBase {
+public class ItemLifeDrainRune extends ItemBase {
     public static final double MANA_COST = 20.0D;
 
-    public ItemLifeDrainScroll(String name) {
+    public ItemLifeDrainRune(String name) {
         super(name);
         this.setMaxStackSize(1);
     }

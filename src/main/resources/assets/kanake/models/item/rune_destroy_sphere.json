@@ -1,6 +1,6 @@
 {
   "parent": "item/handheld",
   "textures": {
-    "layer0": "kanake:items/rune_destroy"
+    "layer0": "kanake:items/rune_destroy_sphere"
   }
 }

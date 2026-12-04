@@ -12,6 +12,7 @@ import com.xyazh.kanake.block.blocks.manaconnector.ManaConnectorType;
 import com.xyazh.kanake.block.blocks.analyzer.BlockManaAnalyzer;
 import com.xyazh.kanake.block.blocks.manaconverter.BlockManaConverter;
 import com.xyazh.kanake.block.blocks.refinery.BlockManaRefinery;
+import com.xyazh.kanake.block.blocks.inscriber.BlockManaInscriber;
 import com.xyazh.kanake.block.blocks.plantaccelerator.BlockPlantAccelerator;
 import com.xyazh.kanake.block.blocks.manastove.BlockManaStove;
 import com.xyazh.kanake.block.blocks.solarmana.BlockSolarManaFurnace;
@@ -36,76 +37,79 @@ public class ModBlocks {
 	public static final Block N_ICE = new BlockNIce("n_ice");
 	public static final Block TP = new BlockTeleportation("tp");
 	public static final Block UN_YP = new BlockUnstableTeleportation("un_yp")
-			.setCreativeTab(ModCreativeTab.KNK_CREATIVE);
+			.setCreativeTab(ModCreativeTab.KNK_MACHINES);
 
 	public static final Block CLEAN = new BlockClean("clean")
-			.setCreativeTab(ModCreativeTab.KNK_CREATIVE);;
+			.setCreativeTab(ModCreativeTab.KNK_MACHINES);;
 
 	public static final Block HARMONIUM_CRYSTAL_ORE =  new BlockHarmoniumCrystalOre("harmonium_crystal_ore")
 			.setOreDict(new String[]{"oreHarmoniumCrystal"});
 
 	public static final Block MANA_TABLE_SHOW = new BlockShowcase("mono_table", Material.ROCK, TileManaWithForeverEntity.class)
-			.setCreativeTab(ModCreativeTab.KNK_CREATIVE);
+			.setCreativeTab(ModCreativeTab.KNK_MACHINES);
 
 	public static final Block T_MONO = new BlockTableMono("t_mono", Material.ROCK, TileTableMono.class)
 			.setOreDict(new String[]{"blockQuartz"})
-			.setCreativeTab(ModCreativeTab.KNK_CREATIVE);
+			.setCreativeTab(ModCreativeTab.KNK_MACHINES);
 
 	public static final Block MONO = new BlockTableCoreMono("mono", Material.ROCK, TileTableCoreMono.class)
-			.setCreativeTab(ModCreativeTab.KNK_CREATIVE);
+			.setCreativeTab(ModCreativeTab.KNK_MACHINES);
 
 	public static final Block CRYSTALER = new BlockCrystaler("crystaler", Material.ROCK, TileCrystaler.class)
-			.setCreativeTab(ModCreativeTab.KNK_CREATIVE);
+			.setCreativeTab(ModCreativeTab.KNK_MACHINES);
 
 	public static final Block COMPRESSED1X_QUARTZ_BLOCK = new BlockBase("compressed1x_quartz_block", Material.ROCK)
 			.setOreDict(new String[]{"compressed1xQuartzBlock"})
-			.setCreativeTab(ModCreativeTab.KNK_CREATIVE);
+			.setCreativeTab(ModCreativeTab.KNK_MATERIALS);
 
 	public static final Block MANA_STORAGE = new BlockManaStorage("mana_storage", Material.ROCK)
-			.setCreativeTab(ModCreativeTab.KNK_CREATIVE);
+			.setCreativeTab(ModCreativeTab.KNK_MACHINES);
 
 	public static final Block MANA_RECEIVER_1 = new BlockManaConnector("mana_receiver_1", Material.ROCK,
 			ManaConnectorType.RECEIVER, ManaConnectorTier.TIER_1)
-			.setCreativeTab(ModCreativeTab.KNK_CREATIVE);
+			.setCreativeTab(ModCreativeTab.KNK_MACHINES);
 	public static final Block MANA_RECEIVER_2 = new BlockManaConnector("mana_receiver_2", Material.ROCK,
 			ManaConnectorType.RECEIVER, ManaConnectorTier.TIER_2)
-			.setCreativeTab(ModCreativeTab.KNK_CREATIVE);
+			.setCreativeTab(ModCreativeTab.KNK_MACHINES);
 	public static final Block MANA_RECEIVER_3 = new BlockManaConnector("mana_receiver_3", Material.ROCK,
 			ManaConnectorType.RECEIVER, ManaConnectorTier.TIER_3)
-			.setCreativeTab(ModCreativeTab.KNK_CREATIVE);
+			.setCreativeTab(ModCreativeTab.KNK_MACHINES);
 	public static final Block MANA_TRANSMITTER_1 = new BlockManaConnector("mana_transmitter_1", Material.ROCK,
 			ManaConnectorType.TRANSMITTER, ManaConnectorTier.TIER_1)
-			.setCreativeTab(ModCreativeTab.KNK_CREATIVE);
+			.setCreativeTab(ModCreativeTab.KNK_MACHINES);
 	public static final Block MANA_TRANSMITTER_2 = new BlockManaConnector("mana_transmitter_2", Material.ROCK,
 			ManaConnectorType.TRANSMITTER, ManaConnectorTier.TIER_2)
-			.setCreativeTab(ModCreativeTab.KNK_CREATIVE);
+			.setCreativeTab(ModCreativeTab.KNK_MACHINES);
 	public static final Block MANA_TRANSMITTER_3 = new BlockManaConnector("mana_transmitter_3", Material.ROCK,
 			ManaConnectorType.TRANSMITTER, ManaConnectorTier.TIER_3)
-			.setCreativeTab(ModCreativeTab.KNK_CREATIVE);
+			.setCreativeTab(ModCreativeTab.KNK_MACHINES);
 
 	public static final Block INF_MANA_STORAGE = new BlockInfManaStorage("inf_mana_storage", Material.ROCK)
-			.setCreativeTab(ModCreativeTab.KNK_CREATIVE);
+			.setCreativeTab(ModCreativeTab.KNK_MACHINES);
 
 	public static final Block MANA_STOVE = new BlockManaStove("mana_stove", Material.ROCK)
-			.setCreativeTab(ModCreativeTab.KNK_CREATIVE);
+			.setCreativeTab(ModCreativeTab.KNK_MACHINES);
 
 	public static final Block SOLAR_MANA_FURNACE = new BlockSolarManaFurnace("solar_mana_furnace", Material.ROCK)
-			.setCreativeTab(ModCreativeTab.KNK_CREATIVE);
+			.setCreativeTab(ModCreativeTab.KNK_MACHINES);
 
 	public static final Block MANA_ANALYZER = new BlockManaAnalyzer("mana_analyzer", Material.ROCK)
-			.setCreativeTab(ModCreativeTab.KNK_CREATIVE);
+			.setCreativeTab(ModCreativeTab.KNK_MACHINES);
 
 	public static final Block MANA_CONVERTER = new BlockManaConverter("mana_converter", Material.ROCK)
-			.setCreativeTab(ModCreativeTab.KNK_CREATIVE);
+			.setCreativeTab(ModCreativeTab.KNK_MACHINES);
 
 	public static final Block MANA_REFINERY = new BlockManaRefinery("mana_refinery", Material.ROCK)
-			.setCreativeTab(ModCreativeTab.KNK_CREATIVE);
+			.setCreativeTab(ModCreativeTab.KNK_MACHINES);
+
+	public static final Block MANA_INSCRIBER = new BlockManaInscriber("mana_inscriber", Material.ROCK)
+			.setCreativeTab(ModCreativeTab.KNK_MACHINES);
 
 	public static final Block PLANT_ACCELERATOR = new BlockPlantAccelerator("plant_accelerator", Material.ROCK)
-			.setCreativeTab(ModCreativeTab.KNK_CREATIVE);
+			.setCreativeTab(ModCreativeTab.KNK_MACHINES);
 
 	public static final Block PURE_HANA = new BlockPureHana("pure_hana")
-			.setCreativeTab(ModCreativeTab.KNK_CREATIVE);
+			.setCreativeTab(ModCreativeTab.KNK_MATERIALS);
 
 	public static final Block WS_WOOD_RAIL = new WSRailBase("wooden_rail")
 			.setISoundType(SoundType.WOOD)

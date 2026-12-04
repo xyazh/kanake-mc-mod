@@ -19,13 +19,13 @@ import javax.annotation.Nonnull;
  * <p>Only public radius/speed/lifetime/colour fields are configured here; the
  * entity logic itself is intentionally untouched.</p>
  */
-public class ItemDestroySphereScroll extends ItemBase {
+public class ItemDestroySphereRune extends ItemBase {
     public static final double MANA_COST = 200.0D;
     public static final float PROJECTILE_RADIUS = 3.0F;
     public static final double PROJECTILE_SPEED = 0.75D;
     public static final int PROJECTILE_LIFETIME = 400;
 
-    public ItemDestroySphereScroll(String name) {
+    public ItemDestroySphereRune(String name) {
         super(name);
         this.setMaxStackSize(1);
     }

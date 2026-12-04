@@ -12,6 +12,8 @@ import net.minecraft.client.renderer.block.model.ItemCameraTransforms;
 import net.minecraft.client.renderer.tileentity.TileEntitySpecialRenderer;
 import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
 import net.minecraft.item.ItemStack;
+import com.xyazh.kanake.render.GlStateSnapshot;
+import com.xyazh.kanake.render.MachineItemRenderHelper;
 import net.minecraftforge.client.ForgeHooksClient;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
@@ -41,18 +43,10 @@ public class RenderTileManaRefinery extends TileEntitySpecialRenderer<TileManaRe
 
         RenderItem itemRenderer = Minecraft.getMinecraft().getRenderItem();
         double time = te.getWorld().getTotalWorldTime() + partialTicks;
+        int packedLight = te.getWorld().getCombinedLight(te.getPos().up(), 0);
+        GlStateSnapshot state = MachineItemRenderHelper.beginItemRender(packedLight);
         GlStateManager.pushMatrix();
         GlStateManager.translate(x + 0.5D, y + 1.04D, z + 0.5D);
-        GlStateManager.enableRescaleNormal();
-        GlStateManager.alphaFunc(516, 0.1F);
-        GlStateManager.enableBlend();
-        GlStateManager.tryBlendFuncSeparate(
-                GlStateManager.SourceFactor.SRC_ALPHA,
-                GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA,
-                GlStateManager.SourceFactor.ONE,
-                GlStateManager.DestFactor.ZERO);
-        RenderHelper.enableStandardItemLighting();
-        GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
 
         for (int index = 0; index < items.size(); ++index) {
             ItemStack stack = items.get(index);
@@ -81,10 +75,8 @@ public class RenderTileManaRefinery extends TileEntitySpecialRenderer<TileManaRe
             GlStateManager.popMatrix();
         }
 
-        RenderHelper.disableStandardItemLighting();
-        GlStateManager.disableBlend();
-        GlStateManager.disableRescaleNormal();
         GlStateManager.popMatrix();
+        MachineItemRenderHelper.endItemRender(state);
     }
 
     /**
@@ -105,6 +97,7 @@ public class RenderTileManaRefinery extends TileEntitySpecialRenderer<TileManaRe
         // Keep the full liquid surface just below the gold tank rim at 7px.
         double y2 = y1 + (0.433D - 0.125D) * ratio;
 
+        GlStateSnapshot state = GlStateSnapshot.capture();
         GlStateManager.disableFog();
         GlStateManager.disableCull();
         GlStateManager.disableTexture2D();
@@ -125,11 +118,7 @@ public class RenderTileManaRefinery extends TileEntitySpecialRenderer<TileManaRe
         this.quad(buffer, x1, y2, z1, x1, y2, z2, x2, y2, z2, x2, y2, z1);
         tessellator.draw();
 
-        GlStateManager.enableTexture2D();
-        GlStateManager.enableCull();
-        GlStateManager.enableFog();
-        GlStateManager.enableLighting();
-        GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
+        state.restore();
     }
 
     private void quad(BufferBuilder buffer, double x0, double y0, double z0,
@@ -163,15 +152,7 @@ public class RenderTileManaRefinery extends TileEntitySpecialRenderer<TileManaRe
             return;
         }
 
-        boolean lighting = GL11.glIsEnabled(GL11.GL_LIGHTING);
-        boolean texture = GL11.glIsEnabled(GL11.GL_TEXTURE_2D);
-        boolean cull = GL11.glIsEnabled(GL11.GL_CULL_FACE);
-        boolean blend = GL11.glIsEnabled(GL11.GL_BLEND);
-        boolean alphaTest = GL11.glIsEnabled(GL11.GL_ALPHA_TEST);
-        boolean fog = GL11.glIsEnabled(GL11.GL_FOG);
-        boolean depthMask = GL11.glGetBoolean(GL11.GL_DEPTH_WRITEMASK);
-        int alphaFunc = GL11.glGetInteger(GL11.GL_ALPHA_TEST_FUNC);
-        float alphaRef = GL11.glGetFloat(GL11.GL_ALPHA_TEST_REF);
+        GlStateSnapshot state = GlStateSnapshot.capture();
 
         GlStateManager.disableLighting();
         GlStateManager.disableTexture2D();
@@ -229,55 +210,8 @@ public class RenderTileManaRefinery extends TileEntitySpecialRenderer<TileManaRe
         }
         tessellator.draw();
 
-        this.restoreEffectState(lighting, texture, cull, blend, alphaTest,
-                fog, depthMask, alphaFunc, alphaRef);
+        state.restore();
     }
-
-    private void restoreEffectState(boolean lighting, boolean texture,
-                                    boolean cull, boolean blend,
-                                    boolean alphaTest, boolean fog,
-                                    boolean depthMask, int alphaFunc,
-                                    float alphaRef) {
-        GlStateManager.depthMask(depthMask);
-        GlStateManager.tryBlendFuncSeparate(
-                GlStateManager.SourceFactor.SRC_ALPHA,
-                GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA,
-                GlStateManager.SourceFactor.ONE,
-                GlStateManager.DestFactor.ZERO);
-        if (lighting) {
-            GlStateManager.enableLighting();
-        } else {
-            GlStateManager.disableLighting();
-        }
-        if (texture) {
-            GlStateManager.enableTexture2D();
-        } else {
-            GlStateManager.disableTexture2D();
-        }
-        if (cull) {
-            GlStateManager.enableCull();
-        } else {
-            GlStateManager.disableCull();
-        }
-        if (blend) {
-            GlStateManager.enableBlend();
-        } else {
-            GlStateManager.disableBlend();
-        }
-        if (alphaTest) {
-            GlStateManager.enableAlpha();
-            GlStateManager.alphaFunc(alphaFunc, alphaRef);
-        } else {
-            GlStateManager.disableAlpha();
-        }
-        if (fog) {
-            GlStateManager.enableFog();
-        } else {
-            GlStateManager.disableFog();
-        }
-        GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
-    }
-
     private void ring(BufferBuilder buffer, double cx, double cy, double cz,
                       double inner, double outer, int segments, float phase,
                       float r, float g, float b, float a, boolean dashed) {

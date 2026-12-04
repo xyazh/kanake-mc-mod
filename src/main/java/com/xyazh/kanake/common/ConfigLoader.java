@@ -3,8 +3,11 @@ package com.xyazh.kanake.common;
 import com.xyazh.kanake.Kanake;
 import com.xyazh.kanake.recipes.analyzer.AnalyzerRecipes;
 import com.xyazh.kanake.recipes.mono.MonoRecipes;
+import com.xyazh.kanake.recipes.inscriber.InscriberRecipes;
 import com.xyazh.kanake.recipes.refinery.ManaRefineryRecipes;
+import net.minecraftforge.common.config.ConfigCategory;
 import net.minecraftforge.common.config.Configuration;
+import net.minecraftforge.common.config.Property;
 import net.minecraftforge.fml.common.event.FMLPreInitializationEvent;
 
 public class ConfigLoader
@@ -65,8 +68,48 @@ public class ConfigLoader
      */
     public static String[] monoRecipeLines = MonoRecipes.DEFAULT_RECIPE_LINES;
 
+    /**
+     * Magic inscriber recipes. Format:
+     * {@code <template>*breakChance|<input>*count,<input>*count|<product>*count|energy}.
+     * The template is not consumed unless its break chance triggers.
+     */
+    public static String[] manaInscriberRecipeLines = InscriberRecipes.DEFAULT_RECIPE_LINES;
+
+    /** Whether runes and emblems are added to chest loot tables. */
+    public static boolean chestLootEnabled = true;
+    /** Per-rarity chance that a chest contains one rune or emblem. */
+    public static double chestChanceCommon = 0.20D;
+    public static double chestChanceUncommon = 0.08D;
+    public static double chestChanceRare = 0.03D;
+    public static double chestChanceEpic = 0.01D;
+
+    /** Whether magic witches can drop runes and emblems. */
+    public static boolean witchLootEnabled = true;
+    /** Per-rarity chance that a magic witch drops one rune or emblem. */
+    public static double witchChanceCommon = 0.06D;
+    public static double witchChanceUncommon = 0.03D;
+    public static double witchChanceRare = 0.01D;
+    public static double witchChanceEpic = 0.003D;
+
     private static float clampFloat(float value, float min, float max) {
         return Math.max(min, Math.min(max, value));
+    }
+
+    private static double clampChance(double value) {
+        return Math.max(0.0D, Math.min(1.0D, value));
+    }
+
+    /**
+     * Writes a recipe list back to the property created by
+     * {@link Configuration#getStringList(String, String, String[], String)}.
+     */
+    private static void saveStringList(Configuration config, String category,
+                                       String key, String[] lines) {
+        ConfigCategory configCategory = config.getCategory(category);
+        Property property = configCategory.get(key);
+        if (property != null) {
+            property.set(lines);
+        }
     }
 
     public static void init(FMLPreInitializationEvent event){
@@ -117,12 +160,11 @@ public class ConfigLoader
                         + "Input may be <mod:item> or <ore:oreName>. The integer part of amount is guaranteed; "
                         + "the fractional part is the chance of one extra output (0.5 = 50%). "
                         + "This list is authoritative: add, edit or delete lines to change recipes.");
-        // Older builds wrote a second, top-level "mana_refinery" category and
-        // a migration version key. Remove them so only recipes.mana_refinery
-        // remains in the config file.
-        if (config.hasCategory("mana_refinery")) {
-            config.removeCategory(config.getCategory("mana_refinery"));
-        }
+        analyzerRecipeLines = OreDictMigration.replaceLegacyNames(analyzerRecipeLines);
+        saveStringList(config, "mana_analyzer", "recipes", analyzerRecipeLines);
+        // Remove only the migration markers left by older builds. The real
+        // recipe list lives in the "mana_refinery" category and must be read
+        // below instead of being deleted here.
         if (config.hasCategory("mana_refinery_version")) {
             config.removeCategory(config.getCategory("mana_refinery_version"));
         }
@@ -143,12 +185,59 @@ public class ConfigLoader
                         + "take effect after restarting the game/server.");
         manaRefineryRecipeLines = ManaRefineryRecipes.migrateLegacyLines(
                 manaRefineryRecipeLines);
+        manaRefineryRecipeLines = OreDictMigration.replaceLegacyNames(manaRefineryRecipeLines);
         // Persist corrected/migrated recipe data back to the config file.
+        saveStringList(config, "mana_refinery", "recipes", manaRefineryRecipeLines);
         monoRecipeLines = config.getStringList("recipes", "mono_recipes",
                 MonoRecipes.DEFAULT_RECIPE_LINES,
                 "Mono recipes. Format: <core>|<input>,<input>,...|<output>. "
                         + "This list is authoritative: add, edit or delete lines to change recipes. "
                         + "Changes take effect after restarting the game/server.");
+        monoRecipeLines = OreDictMigration.replaceLegacyNames(monoRecipeLines);
+        saveStringList(config, "mono_recipes", "recipes", monoRecipeLines);
+        manaInscriberRecipeLines = config.getStringList("recipes", "mana_inscriber",
+                InscriberRecipes.DEFAULT_RECIPE_LINES,
+                "Magic inscriber recipes. Format: "
+                        + "<template>*breakChance|<input>*count,<input>*count|<product>*count|energy. "
+                        + "The template's number is its break chance per craft (0.0 - 1.0); "
+                        + "the template is otherwise kept. Inputs and products may be "
+                        + "<mod:item> or <ore:oreName>. An ore product uses the candidate "
+                        + "with the fewest ore-dictionary names; a line whose output ore "
+                        + "dictionary has no item is skipped silently. Energy is the total "
+                        + "mana cost and the machine consumes 4 mana per second. "
+                        + "This list is authoritative; changes take effect after restarting "
+                        + "the game/server.");
+        // Normalize the legacy magicCrystal ore token before matching legacy
+        // lines, so old configs still receive the latest copy-recipe layout.
+        manaInscriberRecipeLines = OreDictMigration.replaceLegacyNames(
+                manaInscriberRecipeLines);
+        manaInscriberRecipeLines = InscriberRecipes.migrateLegacyLines(
+                manaInscriberRecipeLines);
+        // getStringList(name, category, ...) stores the list in the
+        // "mana_inscriber" category under the "recipes" key. getStringList()
+        // returns a copy, so write the migrated list back to that property to
+        // upgrade the config file itself as well.
+        saveStringList(config, "mana_inscriber", "recipes", manaInscriberRecipeLines);
+        chestLootEnabled = config.get("loot", "chestLootEnabled", true,
+                "Add runes and emblems to chest loot tables.").getBoolean();
+        chestChanceCommon = clampChance(config.get("loot", "chestChanceCommon", 0.20D,
+                "Chance per chest for one common rune or emblem (0.0 - 1.0).").getDouble());
+        chestChanceUncommon = clampChance(config.get("loot", "chestChanceUncommon", 0.08D,
+                "Chance per chest for one uncommon rune or emblem (0.0 - 1.0).").getDouble());
+        chestChanceRare = clampChance(config.get("loot", "chestChanceRare", 0.03D,
+                "Chance per chest for one rare rune or emblem (0.0 - 1.0).").getDouble());
+        chestChanceEpic = clampChance(config.get("loot", "chestChanceEpic", 0.01D,
+                "Chance per chest for one epic rune or emblem (0.0 - 1.0).").getDouble());
+        witchLootEnabled = config.get("loot", "witchLootEnabled", true,
+                "Allow magic witches to drop runes and emblems.").getBoolean();
+        witchChanceCommon = clampChance(config.get("loot", "witchChanceCommon", 0.06D,
+                "Chance for a magic witch to drop one common rune or emblem (0.0 - 1.0).").getDouble());
+        witchChanceUncommon = clampChance(config.get("loot", "witchChanceUncommon", 0.03D,
+                "Chance for a magic witch to drop one uncommon rune or emblem (0.0 - 1.0).").getDouble());
+        witchChanceRare = clampChance(config.get("loot", "witchChanceRare", 0.01D,
+                "Chance for a magic witch to drop one rare rune or emblem (0.0 - 1.0).").getDouble());
+        witchChanceEpic = clampChance(config.get("loot", "witchChanceEpic", 0.003D,
+                "Chance for a magic witch to drop one epic rune or emblem (0.0 - 1.0).").getDouble());
         config.save();
         Kanake.logger.info("Finished loading config. magicRenderMode=" + magicRenderMode
                 + ", bloomEnabled=" + bloomEnabled
@@ -163,6 +252,9 @@ public class ConfigLoader
                 + ", scrollIconAnimationSpeed=" + scrollIconAnimationSpeed
                 + ", analyzerRecipes=" + analyzerRecipeLines.length
                 + ", manaRefineryRecipes=" + manaRefineryRecipeLines.length
-                + ", monoRecipes=" + monoRecipeLines.length);
+                + ", manaInscriberRecipes=" + manaInscriberRecipeLines.length
+                + ", monoRecipes=" + monoRecipeLines.length
+                + ", chestLootEnabled=" + chestLootEnabled
+                + ", witchLootEnabled=" + witchLootEnabled);
     }
 }

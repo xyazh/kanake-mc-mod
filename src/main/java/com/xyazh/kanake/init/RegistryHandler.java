@@ -32,6 +32,32 @@ public class RegistryHandler {
 	}
 
 	/**
+	 * Keeps existing worlds working after the scroll items were renamed to
+	 * runes. Old item ids are remapped to their new registry names.
+	 */
+	@SubscribeEvent
+	public static void onMissingItemMappings(RegistryEvent.MissingMappings<Item> event)
+	{
+		for (RegistryEvent.MissingMappings.Mapping<Item> mapping : event.getMappings()) {
+			if (!Kanake.MODID.equals(mapping.key.getResourceDomain())) {
+				continue;
+			}
+			String path = mapping.key.getResourcePath();
+			if ("scroll_ender".equals(path)) {
+				mapping.remap(ModItems.RUNE_ENDER);
+			} else if ("scroll_life_drain".equals(path)) {
+				mapping.remap(ModItems.RUNE_LIFE_DRAIN);
+			} else if ("scroll_magic_cannon".equals(path)) {
+				mapping.remap(ModItems.RUNE_MAGIC_CANNON);
+			} else if ("scroll_guardian_beam".equals(path)) {
+				mapping.remap(ModItems.RUNE_GUARDIAN_BEAM);
+			} else if ("scroll_destroy_sphere".equals(path)) {
+				mapping.remap(ModItems.RUNE_DESTROY_SPHERE);
+			}
+		}
+	}
+
+	/**
 	 * Registers ore dictionary names after the block and item registry events
 	 * have finished. Doing this during Register<Item> is too early for blocks
 	 * and item blocks, and also skipped item classes such as ItemEmblem and
@@ -48,11 +74,14 @@ public class RegistryHandler {
 				continue;
 			}
 			for (String name : names) {
-				if (name == null || name.trim().isEmpty()) {
-					continue;
+				try {
+					OreDictionary.registerOre(name.trim(), item);
+					++count;
+				} catch (RuntimeException e) {
+					// Some Forge builds reject legacy prefixes such as "shard".
+					// Keep going so the legal gem* aliases are still registered.
+					Kanake.logger.warn("Failed to register ore dictionary entry '" + name + "' for " + item.getRegistryName(), e);
 				}
-				OreDictionary.registerOre(name.trim(), item);
-				++count;
 			}
 		}
 		Kanake.logger.info("Registered " + count + " ore dictionary entries.");

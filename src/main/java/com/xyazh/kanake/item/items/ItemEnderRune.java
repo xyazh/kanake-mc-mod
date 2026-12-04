@@ -1,7 +1,7 @@
 package com.xyazh.kanake.item.items;
 
 import com.xyazh.kanake.data.ManaData;
-import com.xyazh.kanake.entity.EntityGuardianBeam;
+import com.xyazh.kanake.entity.EntityEnderBolt;
 import com.xyazh.kanake.util.Vec3d;
 import net.minecraft.client.resources.I18n;
 import net.minecraft.client.util.ITooltipFlag;
@@ -18,13 +18,10 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 import javax.annotation.Nonnull;
 import java.util.List;
 
-/**
- * Fires a thin, fast blue-white Guardian Beam projectile.
- */
-public class ItemGuardianBeamScroll extends ItemBase {
-    public static final double MANA_COST = 40.0D;
+public class ItemEnderRune extends ItemBase {
+    public static final double MANA_COST = 8.0D;
 
-    public ItemGuardianBeamScroll(String name) {
+    public ItemEnderRune(String name) {
         super(name);
         this.setMaxStackSize(1);
     }
@@ -42,9 +39,9 @@ public class ItemGuardianBeamScroll extends ItemBase {
                 }
             }
             Vec3d direction = Vec3d.fromPitchYaw(player.rotationPitch, player.rotationYaw);
-            EntityGuardianBeam beam = new EntityGuardianBeam(world);
-            beam.entityShoot(player, direction);
-            world.spawnEntity(beam);
+            EntityEnderBolt bolt = new EntityEnderBolt(world);
+            bolt.entityShoot(player, direction);
+            world.spawnEntity(bolt);
         }
         return new ActionResult<ItemStack>(EnumActionResult.SUCCESS, stack);
     }

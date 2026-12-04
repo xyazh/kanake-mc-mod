@@ -22,7 +22,7 @@ public class ItemHoeBase extends ItemHoe implements IHasModel {
 		super(material);
 		setUnlocalizedName(name);
 		setRegistryName(name);
-		setCreativeTab(ModCreativeTab.KNK_CREATIVE);
+		setCreativeTab(ModCreativeTab.KNK_ITEMS);
 		toolMaterial = material;
 		ModItems.ITEMS.add(this);
 	}

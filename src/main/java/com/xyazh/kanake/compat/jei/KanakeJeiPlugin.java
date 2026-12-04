@@ -3,6 +3,9 @@ package com.xyazh.kanake.compat.jei;
 import com.xyazh.kanake.block.ModBlocks;
 import com.xyazh.kanake.recipes.analyzer.AnalyzerRecipe;
 import com.xyazh.kanake.recipes.analyzer.AnalyzerRecipeManager;
+import com.xyazh.kanake.recipes.inscriber.InscriberRecipe;
+import com.xyazh.kanake.recipes.inscriber.InscriberRecipeManager;
+import com.xyazh.kanake.recipes.inscriber.InscriberRecipes;
 import com.xyazh.kanake.recipes.mono.MonoRecipe;
 import com.xyazh.kanake.recipes.mono.MonoRecipeManager;
 import com.xyazh.kanake.recipes.refinery.ManaRefineryRecipe;
@@ -27,7 +30,8 @@ public class KanakeJeiPlugin implements IModPlugin {
         registration.addRecipeCategories(
                 new AnalyzerRecipeCategory(registration.getJeiHelpers().getGuiHelper()),
                 new MonoRecipeCategory(registration.getJeiHelpers().getGuiHelper()),
-                new ManaRefineryRecipeCategory(registration.getJeiHelpers().getGuiHelper()));
+                new ManaRefineryRecipeCategory(registration.getJeiHelpers().getGuiHelper()),
+                new InscriberRecipeCategory(registration.getJeiHelpers().getGuiHelper()));
     }
 
     @Override
@@ -57,5 +61,19 @@ public class KanakeJeiPlugin implements IModPlugin {
         registry.addRecipes(refineryRecipes, ManaRefineryRecipeCategory.UID);
         registry.addRecipeCatalyst(new ItemStack(ModBlocks.MANA_REFINERY),
                 ManaRefineryRecipeCategory.UID);
+
+        // JEI starts on FMLLoadCompleteEvent, after the inscriber recipes were
+        // loaded in postInit. This fallback keeps the category usable even if
+        // another mod triggers JEI earlier than expected.
+        if (InscriberRecipeManager.size() == 0) {
+            InscriberRecipes.reload();
+        }
+        List<InscriberRecipeWrapper> inscriberRecipes = new ArrayList<>();
+        for (InscriberRecipe recipe : InscriberRecipeManager.getRecipes()) {
+            inscriberRecipes.add(new InscriberRecipeWrapper(recipe));
+        }
+        registry.addRecipes(inscriberRecipes, InscriberRecipeCategory.UID);
+        registry.addRecipeCatalyst(new ItemStack(ModBlocks.MANA_INSCRIBER),
+                InscriberRecipeCategory.UID);
     }
 }
