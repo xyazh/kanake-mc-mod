@@ -1,0 +1,12 @@
+{
+  "parent": "block/cube",
+  "textures": {
+    "particle": "kanake:blocks/harmonium_crystal_magic_block",
+    "down": "kanake:blocks/harmonium_crystal_magic_block",
+    "up": "kanake:blocks/harmonium_crystal_magic_block",
+    "north": "kanake:blocks/harmonium_crystal_magic_block",
+    "south": "kanake:blocks/harmonium_crystal_magic_block",
+    "west": "kanake:blocks/harmonium_crystal_magic_block",
+    "east": "kanake:blocks/harmonium_crystal_magic_block"
+  }
+}

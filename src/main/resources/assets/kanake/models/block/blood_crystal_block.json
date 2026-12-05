@@ -1,0 +1,12 @@
+{
+  "parent": "block/cube",
+  "textures": {
+    "particle": "kanake:blocks/blood_crystal_block",
+    "down": "kanake:blocks/blood_crystal_block",
+    "up": "kanake:blocks/blood_crystal_block",
+    "north": "kanake:blocks/blood_crystal_block",
+    "south": "kanake:blocks/blood_crystal_block",
+    "west": "kanake:blocks/blood_crystal_block",
+    "east": "kanake:blocks/blood_crystal_block"
+  }
+}

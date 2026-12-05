@@ -1,6 +1,7 @@
 package com.xyazh.kanake.block.blocks.solarmana;
 
 import com.xyazh.kanake.block.blocks.TileManaStorageBase;
+import com.xyazh.kanake.common.ConfigLoader;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.network.NetworkManager;
@@ -40,7 +41,7 @@ public class TileSolarManaFurnace extends TileManaStorageBase {
 
     public TileSolarManaFurnace() {
         super();
-        this.maxManaStored = MAX_MANA;
+        this.maxManaStored = ConfigLoader.solarFurnaceMaxMana;
     }
 
     public boolean isWorking() {

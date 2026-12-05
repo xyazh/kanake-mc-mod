@@ -11,7 +11,8 @@
       "ore": "dustRedstone"
     },
     "M": {
-      "item": "kanake:dust_magic"
+      "type": "forge:ore_dict",
+      "ore": "dustMagic"
     },
     "P": {
       "type": "forge:ore_dict",

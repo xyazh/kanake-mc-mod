@@ -301,6 +301,20 @@ public class RegistrationEntities {
                 .tracker(512, 20, true)
                 .build()
         );
+        event.getRegistry().register(EntityEntryBuilder.create()
+                .entity(EntityAltarCoreItem.class)
+                .id(new ResourceLocation(Kanake.MODID, "altar_core_item"), 271)
+                .name("altar_core_item")
+                .tracker(128, 10, true)
+                .build()
+        );
+        event.getRegistry().register(EntityEntryBuilder.create()
+                .entity(EntityNatureHalo.class)
+                .id(new ResourceLocation(Kanake.MODID, "nature_halo"), 272)
+                .name("nature_halo")
+                .tracker(128, 5, true)
+                .build()
+        );
     }
 }
 

@@ -11,9 +11,9 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 import javax.annotation.Nonnull;
 
 /**
- * Four focused creative tabs: items and spells, machines, materials, and
- * emblems. Keeping the categories separate makes the creative inventory much
- * easier to browse than a single mixed tab.
+ * Five focused creative tabs: items and spells, machines, materials, blocks,
+ * and emblems. Keeping the categories separate makes the creative inventory
+ * much easier to browse than a single mixed tab.
  */
 public class ModCreativeTab {
     public static final CreativeTabs KNK_ITEMS = new CreativeTabs(CreativeTabs.getNextID(), "knk_items")
@@ -46,6 +46,17 @@ public class ModCreativeTab {
         public ItemStack getTabIconItem()
         {
             return new ItemStack(ModItems.HARMONIUM_CRYSTAL);
+        }
+    };
+
+    public static final CreativeTabs KNK_BLOCKS = new CreativeTabs(CreativeTabs.getNextID(), "knk_blocks")
+    {
+        @Nonnull
+        @Override
+        @SideOnly(Side.CLIENT)
+        public ItemStack getTabIconItem()
+        {
+            return new ItemStack(ModBlocks.HARMONIUM_CRYSTAL_BLOCK);
         }
     };
 

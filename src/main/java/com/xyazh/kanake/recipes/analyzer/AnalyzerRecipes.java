@@ -45,7 +45,22 @@ public final class AnalyzerRecipes {
             "<minecraft:spider_eye>|<kanake:opposite_concept>*0.5",
             "<minecraft:prismarine_shard>|<kanake:opposite_concept>*0.5",
             "<kanake:mana_gem>|<kanake:magic_concept>*1.0",
-            "<kanake:rune_empty>|<kanake:magic_concept>*0.5"
+            "<kanake:rune_empty>|<kanake:magic_concept>*0.5",
+            "<minecraft:obsidian>|<kanake:fire_concept>*0.2,<kanake:opposite_concept>*0.5",
+            "<minecraft:netherrack>|<kanake:fire_concept>*0.1,<kanake:magic_concept>*0.1,<kanake:opposite_concept>*0.1",
+            "<minecraft:soul_sand>|<kanake:fire_concept>*0.1,<kanake:spacetime_concept>*0.1,<kanake:opposite_concept>*0.1",
+            "<minecraft:emerald>|<kanake:quantity_concept>*2.0",
+            "<minecraft:prismarine>|<kanake:ice_concept>*1.5",
+            "<minecraft:magma>|<kanake:fire_concept>*0.5",
+            "<minecraft:red_mushroom>|<kanake:quantity_concept>*0.5",
+            "<minecraft:brown_mushroom>|<kanake:quantity_concept>*0.5",
+            "<minecraft:end_stone>|<kanake:spacetime_concept>*0.1,<kanake:magic_concept>*0.1",
+            "<minecraft:fireworks>|<kanake:speed_concept>*1.0",
+            "<ore:boat>|<kanake:speed_concept>*0.5",
+            "<minecraft:minecart>|<kanake:speed_concept>*1.0",
+            "<minecraft:elytra>|<kanake:speed_concept>*5.0,<kanake:magic_concept>*5.0,<kanake:spacetime_concept>*5.0",
+            "<ore:seed>|<kanake:quantity_concept>*0.5",
+            "<minecraft:nether_star>|<kanake:magic_concept>*5.0,<kanake:spacetime_concept>*5.0,<kanake:opposite_concept>*5.0"
     };
 
     private AnalyzerRecipes() {

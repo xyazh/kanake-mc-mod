@@ -1,0 +1,12 @@
+{
+  "parent": "block/cube",
+  "textures": {
+    "particle": "kanake:blocks/pollute_salt_ore",
+    "down": "kanake:blocks/pollute_salt_ore",
+    "up": "kanake:blocks/pollute_salt_ore",
+    "north": "kanake:blocks/pollute_salt_ore",
+    "south": "kanake:blocks/pollute_salt_ore",
+    "west": "kanake:blocks/pollute_salt_ore",
+    "east": "kanake:blocks/pollute_salt_ore"
+  }
+}

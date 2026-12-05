@@ -10,6 +10,8 @@ import net.minecraft.enchantment.Enchantment;
 import net.minecraft.init.Blocks;
 import net.minecraft.init.Items;
 import net.minecraft.item.Item;
+import net.minecraft.item.ItemSeedFood;
+import net.minecraft.item.ItemSeeds;
 import net.minecraft.item.ItemStack;
 import net.minecraft.world.WorldType;
 import net.minecraftforge.client.event.ModelRegistryEvent;
@@ -18,6 +20,7 @@ import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
 import net.minecraftforge.fml.common.event.FMLPreInitializationEvent;
 import net.minecraftforge.fml.common.event.FMLServerStartingEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
+import net.minecraftforge.fml.common.registry.ForgeRegistries;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 import net.minecraftforge.oredict.OreDictionary;
@@ -128,6 +131,18 @@ public class RegistryHandler {
         registerOreStack("enderEye", new ItemStack(Items.ENDER_EYE));
         registerOreBlock("blockQuartz", Blocks.QUARTZ_BLOCK);
         registerOreStack("gemQuartz", new ItemStack(Items.QUARTZ));
+        registerOreStack("seed", new ItemStack(Items.WHEAT_SEEDS));
+        registerOreStack("seed", new ItemStack(Items.BEETROOT_SEEDS));
+        registerOreStack("seed", new ItemStack(Items.MELON_SEEDS));
+        registerOreStack("seed", new ItemStack(Items.PUMPKIN_SEEDS));
+        for (int meta = 0; meta < 6; ++meta) {
+            registerOreStack("boat", new ItemStack(Items.BOAT, 1, meta));
+        }
+        for (Item item : ForgeRegistries.ITEMS.getValuesCollection()) {
+            if (item instanceof ItemSeeds || item instanceof ItemSeedFood) {
+                registerOreStack("seed", new ItemStack(item));
+            }
+        }
     }
 
     private static void registerOreBlock(String name, Block block) {

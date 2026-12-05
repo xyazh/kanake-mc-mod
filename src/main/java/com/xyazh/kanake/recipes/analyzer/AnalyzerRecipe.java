@@ -9,8 +9,10 @@ import net.minecraftforge.common.crafting.CraftingHelper;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Random;
 
 /**
@@ -56,6 +58,21 @@ public class AnalyzerRecipe {
                 result.add(stack);
                 count -= part;
             }
+        }
+        return result;
+    }
+
+    /**
+     * Expected output amounts, including the fractional chance of an extra
+     * item. This is used by machines that need a deterministic concept value
+     * instead of a random roll.
+     */
+    @Nonnull
+    public Map<Item, Double> getExpectedOutputs() {
+        Map<Item, Double> result = new LinkedHashMap<>();
+        for (Output output : this.outputs) {
+            result.merge(output.stack.getItem(),
+                    output.guaranteed + output.chance, Double::sum);
         }
         return result;
     }

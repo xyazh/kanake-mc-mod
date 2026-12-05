@@ -1,6 +1,7 @@
 package com.xyazh.kanake.block.blocks.manatable;
 
 import com.xyazh.kanake.api.IManaStorage;
+import com.xyazh.kanake.common.ConfigLoader;
 import com.xyazh.kanake.entity.EntitySpawnParticle;
 import com.xyazh.kanake.recipes.mono.MonoRecipeManager;
 import com.xyazh.kanake.recipes.mono.MonoRecipe;
@@ -33,7 +34,7 @@ public class TileTableCoreMono extends TileTableCheckStructMono implements IMana
 
     @Override
     public double getMaxManaStored() {
-        return MAX_MANA;
+        return ConfigLoader.monoCoreMaxMana;
     }
 
     public boolean isWorking() {
@@ -60,7 +61,7 @@ public class TileTableCoreMono extends TileTableCheckStructMono implements IMana
             // of mana is treated exactly like an input being removed
             // mid-recipe: the recipe fails immediately.
             if (this.monoWorkingRecipe.hasPendingWork()
-                    && !this.consumeMana(MANA_PER_TICK)) {
+                    && !this.consumeMana(ConfigLoader.monoCoreManaPerTick)) {
                 this.monoWorkingRecipe.fail();
                 return;
             }
@@ -85,7 +86,7 @@ public class TileTableCoreMono extends TileTableCheckStructMono implements IMana
         return true;
     }
 
-    private void markManaDirty() {
+    protected void markManaDirty() {
         this.markDirty();
         if (this.world != null && !this.world.isRemote) {
             this.shouldSyncMana = true;
@@ -138,13 +139,14 @@ public class TileTableCoreMono extends TileTableCheckStructMono implements IMana
 
     @Override
     public boolean isFull() {
-        return this.manaStored >= MAX_MANA;
+        return this.manaStored >= this.getMaxManaStored();
     }
 
     @Override
     public void setFull() {
-        if (this.manaStored != MAX_MANA) {
-            this.manaStored = MAX_MANA;
+        double max = this.getMaxManaStored();
+        if (this.manaStored != max) {
+            this.manaStored = max;
             this.markManaDirty();
         }
     }
@@ -164,7 +166,7 @@ public class TileTableCoreMono extends TileTableCheckStructMono implements IMana
 
     @Override
     public double remain() {
-        return MAX_MANA - this.manaStored;
+        return this.getMaxManaStored() - this.manaStored;
     }
 
     @Override
@@ -186,7 +188,7 @@ public class TileTableCoreMono extends TileTableCheckStructMono implements IMana
         if (n <= 0.0D || this.isFull()) {
             return Math.max(0.0D, n);
         }
-        double accepted = Math.min(n, MAX_MANA - this.manaStored);
+        double accepted = Math.min(n, this.getMaxManaStored() - this.manaStored);
         this.manaStored += accepted;
         this.markManaDirty();
         return n - accepted;
@@ -199,7 +201,7 @@ public class TileTableCoreMono extends TileTableCheckStructMono implements IMana
 
     @Override
     public void setManaStored(double n) {
-        double clamped = Math.max(0.0D, Math.min(MAX_MANA, n));
+        double clamped = Math.max(0.0D, Math.min(this.getMaxManaStored(), n));
         if (this.manaStored != clamped) {
             this.manaStored = clamped;
             this.markManaDirty();
@@ -234,7 +236,7 @@ public class TileTableCoreMono extends TileTableCheckStructMono implements IMana
     public void readFromNBT(@Nonnull NBTTagCompound compound) {
         super.readFromNBT(compound);
         this.monoWorkingRecipe.readFromNBT(compound);
-        this.manaStored = Math.max(0.0D, Math.min(MAX_MANA,
+        this.manaStored = Math.max(0.0D, Math.min(this.getMaxManaStored(),
                 compound.getDouble("manaStored")));
         this.shouldSyncMana = true;
     }
@@ -259,7 +261,7 @@ public class TileTableCoreMono extends TileTableCheckStructMono implements IMana
     @Override
     public void onDataPacket(NetworkManager net, SPacketUpdateTileEntity pkt) {
         if (pkt.getNbtCompound() != null) {
-            this.manaStored = Math.max(0.0D, Math.min(MAX_MANA,
+            this.manaStored = Math.max(0.0D, Math.min(this.getMaxManaStored(),
                     pkt.getNbtCompound().getDouble("manaStored")));
         }
     }

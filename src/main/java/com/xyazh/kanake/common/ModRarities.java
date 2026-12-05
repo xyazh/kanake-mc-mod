@@ -152,6 +152,14 @@ public final class ModRarities {
         return RUNES.get(registryName);
     }
 
+    /**
+     * All usable spell runes with their rarity. Used to generate the praise
+     * altar's built-in summoning recipes without touching item instances.
+     */
+    public static Collection<Map.Entry<String, Tier>> getRunes() {
+        return Collections.unmodifiableCollection(RUNES.entrySet());
+    }
+
     public static int copyManaCost(Tier tier) {
         switch (tier) {
             case UNCOMMON:

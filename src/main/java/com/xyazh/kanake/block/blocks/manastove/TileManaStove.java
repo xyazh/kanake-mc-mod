@@ -3,6 +3,7 @@ package com.xyazh.kanake.block.blocks.manastove;
 import com.xyazh.kanake.Kanake;
 import com.xyazh.kanake.api.IManaStorage;
 import com.xyazh.kanake.block.blocks.manatable.TileManaWithForeverEntity;
+import com.xyazh.kanake.common.ConfigLoader;
 import com.xyazh.kanake.entity.EntityForeverItem;
 import com.xyazh.kanake.particle.ModParticles;
 import net.minecraft.block.state.IBlockState;
@@ -29,7 +30,7 @@ public class TileManaStove extends TileManaWithForeverEntity implements IManaSto
 
     public TileManaStove() {
         super();
-        this.maxManaStored = 200;
+        this.maxManaStored = ConfigLoader.manaStoveMaxMana;
     }
 
     @Override
@@ -196,7 +197,8 @@ public class TileManaStove extends TileManaWithForeverEntity implements IManaSto
     @Override
     public void readFromNBT(@Nonnull NBTTagCompound compound) {
         super.readFromNBT(compound);
-        this.manaStored = compound.getDouble("manaStored");
+        this.manaStored = Math.max(0.0D,
+                Math.min(this.maxManaStored, compound.getDouble("manaStored")));
         this.shouldSync = compound.getBoolean("shouldSyncSpeed");
         this.workingTime = compound.getInteger("workingTime");
     }
@@ -221,7 +223,8 @@ public class TileManaStove extends TileManaWithForeverEntity implements IManaSto
     @Override
     public void onDataPacket(@Nonnull NetworkManager manager, SPacketUpdateTileEntity packet) {
         NBTTagCompound compound = packet.getNbtCompound();
-        this.manaStored = compound.getDouble("manaStored");
+        this.manaStored = Math.max(0.0D,
+                Math.min(this.maxManaStored, compound.getDouble("manaStored")));
         this.workingTime = compound.getInteger("workingTime");
     }
 

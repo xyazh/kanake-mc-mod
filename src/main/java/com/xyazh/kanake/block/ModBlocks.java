@@ -15,6 +15,7 @@ import com.xyazh.kanake.block.blocks.refinery.BlockManaRefinery;
 import com.xyazh.kanake.block.blocks.inscriber.BlockManaInscriber;
 import com.xyazh.kanake.block.blocks.shaper.BlockManaShaper;
 import com.xyazh.kanake.block.blocks.plantaccelerator.BlockPlantAccelerator;
+import com.xyazh.kanake.block.blocks.praisealtar.BlockPraiseAltar;
 import com.xyazh.kanake.block.blocks.manastove.BlockManaStove;
 import com.xyazh.kanake.block.blocks.machineframe.BlockMachineFrame;
 import com.xyazh.kanake.block.blocks.solarmana.BlockSolarManaFurnace;
@@ -39,13 +40,19 @@ public class ModBlocks {
 	public static final Block N_ICE = new BlockNIce("n_ice");
 	public static final Block TP = new BlockTeleportation("tp");
 	public static final Block UN_YP = new BlockUnstableTeleportation("un_yp")
-			.setCreativeTab(ModCreativeTab.KNK_MACHINES);
+			.setCreativeTab(ModCreativeTab.KNK_BLOCKS);
 
 	public static final Block CLEAN = new BlockClean("clean")
-			.setCreativeTab(ModCreativeTab.KNK_MACHINES);;
+			.setCreativeTab(ModCreativeTab.KNK_BLOCKS);
 
 	public static final Block HARMONIUM_CRYSTAL_ORE =  new BlockHarmoniumCrystalOre("harmonium_crystal_ore")
-			.setOreDict(new String[]{"oreHarmoniumCrystal"});
+			.setOreDict(new String[]{"oreHarmoniumCrystal"})
+			.setCreativeTab(ModCreativeTab.KNK_BLOCKS);
+	public static final Block POLLUTE_SALT_ORE = new BlockPolluteSaltOre("pollute_salt_ore")
+			.setOreDict(new String[]{"orePolluteSalt"})
+			.setCreativeTab(ModCreativeTab.KNK_BLOCKS);
+
+
 
 	public static final Block MANA_TABLE_SHOW = new BlockShowcase("mono_table", Material.ROCK, TileManaWithForeverEntity.class)
 			.setCreativeTab(ModCreativeTab.KNK_MACHINES);
@@ -62,7 +69,25 @@ public class ModBlocks {
 
 	public static final Block COMPRESSED1X_QUARTZ_BLOCK = new BlockBase("compressed1x_quartz_block", Material.ROCK)
 			.setOreDict(new String[]{"compressed1xQuartzBlock"})
-			.setCreativeTab(ModCreativeTab.KNK_MATERIALS);
+			.setCreativeTab(ModCreativeTab.KNK_BLOCKS);
+
+	public static final Block HARMONIUM_CRYSTAL_BLOCK = new BlockBase("harmonium_crystal_block", Material.ROCK)
+			.setOreDict(new String[]{"blockHarmoniumCrystal", "blockGemHarmoniumCrystal"})
+			.setCreativeTab(ModCreativeTab.KNK_BLOCKS);
+
+	public static final Block HARMONIUM_CRYSTAL_PURE_BLOCK = new BlockBase("harmonium_crystal_pure_block", Material.ROCK)
+			.setOreDict(new String[]{"blockPureHarmoniumCrystal", "blockGemPureHarmoniumCrystal"})
+			.setCreativeTab(ModCreativeTab.KNK_BLOCKS);
+
+	public static final Block HARMONIUM_CRYSTAL_MAGIC_BLOCK = new BlockBase("harmonium_crystal_magic_block", Material.ROCK)
+			.setOreDict(new String[]{"blockMagicHarmoniumCrystal", "blockGemMagicHarmoniumCrystal"})
+			.setCreativeTab(ModCreativeTab.KNK_BLOCKS);
+
+	public static final Block BLOOD_CRYSTAL_BLOCK = new BlockBase("blood_crystal_block", Material.ROCK)
+			.setOreDict(new String[]{"blockBloodCrystal", "blockGemBloodCrystal"})
+			.setCreativeTab(ModCreativeTab.KNK_BLOCKS);
+
+	public static final Block PRAISE_ALTAR = new BlockPraiseAltar("praise_altar");
 
 	public static final Block MANA_STORAGE = new BlockManaStorage("mana_storage", Material.ROCK)
 			.setCreativeTab(ModCreativeTab.KNK_MACHINES);

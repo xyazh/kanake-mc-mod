@@ -3,6 +3,10 @@ package com.xyazh.kanake.recipes.refinery;
 import com.xyazh.kanake.Kanake;
 import com.xyazh.kanake.common.ConfigLoader;
 
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+
 /**
  * Default mana-refinery recipes. These strings are also written to the
  * {@code mana_refinery} config list, so editing that list is enough to add,
@@ -18,6 +22,9 @@ public final class ManaRefineryRecipes {
     /** Pollution salt is refined into two magic dust. */
     public static final String POLLUTION_TO_MAGIC_DUST =
             "<kanake:pollute_salt>*1.0|<kanake:dust_magic>*2.0|100";
+    /** One polluted salt ore yields five polluted salt. */
+    public static final String POLLUTE_SALT_ORE_TO_SALT =
+            "<kanake:pollute_salt_ore>*1.0|<kanake:pollute_salt>*5.0|100";
     /**
      * The old default incorrectly produced a pure crystal from four quartz.
      * It is migrated on load so existing config files pick up the correction.
@@ -34,6 +41,7 @@ public final class ManaRefineryRecipes {
             "<kanake:harmonium_crystal>*2.0|<kanake:harmonium_crystal_pure>*1.0|200",
             QUARTZ_TO_HARMONIUM,
             POLLUTION_TO_MAGIC_DUST,
+            POLLUTE_SALT_ORE_TO_SALT,
 
             // Vanilla ores. Ingot/gem yields are doubled compared to a furnace.
             "<ore:oreIron>*1.0|<ore:ingotIron>*2.0|100",
@@ -312,9 +320,14 @@ public final class ManaRefineryRecipes {
 
     public static void reload() {
         ManaRefineryRecipeManager.clear();
-        String[] lines = migrateLegacyLines(ConfigLoader.manaRefineryRecipeLines);
-        if (lines == null) {
-            lines = DEFAULT_RECIPE_LINES;
+        String[] migrated = migrateLegacyLines(ConfigLoader.manaRefineryRecipeLines);
+        List<String> lines = migrated == null
+                ? new ArrayList<>(Arrays.asList(DEFAULT_RECIPE_LINES))
+                : new ArrayList<>(Arrays.asList(migrated));
+        // Keep existing configs working when the new ore recipe is introduced.
+        // The config file itself is not rewritten.
+        if (!lines.contains(POLLUTE_SALT_ORE_TO_SALT)) {
+            lines.add(POLLUTE_SALT_ORE_TO_SALT);
         }
         for (String line : lines) {
             ManaRefineryRecipeManager.addStringRecipe(line);

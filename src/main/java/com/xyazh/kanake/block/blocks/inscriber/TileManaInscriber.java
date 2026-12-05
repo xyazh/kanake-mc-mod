@@ -1,6 +1,7 @@
 package com.xyazh.kanake.block.blocks.inscriber;
 
 import com.xyazh.kanake.block.blocks.TileManaStorageBase;
+import com.xyazh.kanake.common.ConfigLoader;
 import com.xyazh.kanake.recipes.inscriber.InscriberRecipe;
 import com.xyazh.kanake.recipes.inscriber.InscriberRecipeManager;
 import net.minecraft.block.state.IBlockState;
@@ -31,9 +32,10 @@ import java.util.List;
  *
  * <p>The template slot is player-only. Automation may insert into the input
  * slots and extract from the output slots, but only while a template is
- * present. The machine consumes one mana every five ticks, i.e. four mana per
- * second, and a recipe's energy field is its total mana cost (and therefore
- * {@code energy * 5} productive ticks).</p>
+ * present. By default the machine consumes four mana per second, and a
+ * recipe's energy field is its total mana cost. The consumption rate and the
+ * internal buffer are configurable, so the productive duration is derived
+ * from the configured rate.</p>
  */
 public class TileManaInscriber extends TileManaStorageBase {
     public static final double MAX_MANA = 2000.0D;
@@ -58,7 +60,12 @@ public class TileManaInscriber extends TileManaStorageBase {
 
     public TileManaInscriber() {
         super();
-        this.maxManaStored = MAX_MANA;
+        this.maxManaStored = ConfigLoader.inscriberMaxMana;
+    }
+
+    private static double manaPerTick() {
+        return Math.max(0.0001D,
+                ConfigLoader.inscriberManaPerSecond / TICKS_PER_SECOND);
     }
 
     /**
@@ -249,15 +256,12 @@ public class TileManaInscriber extends TileManaStorageBase {
                 && !this.canStoreAll(this.recipe.createOutputs(template))) {
             return;
         }
-        if (this.manaStored < 1.0D) {
+        double manaCost = manaPerTick();
+        if (this.manaStored < manaCost) {
             return;
         }
 
-        ++this.manaTickCounter;
-        if (this.manaTickCounter >= TICKS_PER_MANA) {
-            this.manaTickCounter = 0;
-            this.extractMana(1.0D);
-        }
+        this.extractMana(manaCost);
         ++this.progressTicks;
         this.markDirty();
         if (this.progressTicks >= duration) {
@@ -266,7 +270,7 @@ public class TileManaInscriber extends TileManaStorageBase {
     }
 
     private static int getDurationTicks(@Nonnull InscriberRecipe recipe) {
-        long ticks = (long) recipe.getEnergyCost() * TICKS_PER_MANA;
+        long ticks = (long) Math.ceil(recipe.getEnergyCost() / manaPerTick());
         return ticks > Integer.MAX_VALUE ? Integer.MAX_VALUE : (int) ticks;
     }
 
@@ -694,8 +698,7 @@ public class TileManaInscriber extends TileManaStorageBase {
         }
         ItemStackHelper.loadAllItems(compound, this.itemStacks);
         this.progressTicks = Math.max(0, compound.getInteger("progress"));
-        this.manaTickCounter = Math.max(0,
-                Math.min(TICKS_PER_MANA - 1, compound.getInteger("manaTick")));
+        this.manaTickCounter = 0;
         this.recipe = null;
     }
 

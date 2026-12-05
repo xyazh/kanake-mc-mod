@@ -22,8 +22,9 @@ import java.util.List;
 public class MonoRecipeCategory extends BlankRecipeCategory<MonoRecipeWrapper> {
     public static final String UID = "kanake.mono";
     private static final int INPUT_COLUMNS = 3;
-    private static final int INPUT_ROWS = 3;
-    private static final int OUTPUT_SLOT = 10;
+    private static final int INPUT_ROWS = 4;
+    private static final int MAX_INPUTS = INPUT_COLUMNS * INPUT_ROWS;
+    private static final int OUTPUT_SLOT = MAX_INPUTS + 1;
 
     private final IDrawable background;
     private final IDrawable icon;
@@ -75,7 +76,7 @@ public class MonoRecipeCategory extends BlankRecipeCategory<MonoRecipeWrapper> {
         }
 
         List<Ingredient> inputs = wrapper.getRecipe().getIngredients();
-        int count = Math.min(inputs.size(), INPUT_COLUMNS * INPUT_ROWS);
+        int count = Math.min(inputs.size(), MAX_INPUTS);
         for (int i = 0; i < count; ++i) {
             int column = i % INPUT_COLUMNS;
             int row = i / INPUT_COLUMNS;

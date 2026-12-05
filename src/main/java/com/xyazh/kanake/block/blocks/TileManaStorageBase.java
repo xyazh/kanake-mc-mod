@@ -22,7 +22,8 @@ public class TileManaStorageBase extends TileBase implements ITickable, IManaSto
 
     public void readFromNBT(@Nonnull NBTTagCompound compound) {
         super.readFromNBT(compound);
-        this.manaStored = compound.getDouble("manaStored");
+        this.manaStored = Math.max(0.0D,
+                Math.min(this.maxManaStored, compound.getDouble("manaStored")));
         // A saved "false" sync flag must not suppress the initial client
         // snapshot. Without this, a loaded storage appears empty until its
         // mana changes for the first time.
@@ -68,7 +69,8 @@ public class TileManaStorageBase extends TileBase implements ITickable, IManaSto
     @Override
     public void onDataPacket(@Nonnull NetworkManager manager, SPacketUpdateTileEntity packet) {
         NBTTagCompound compound = packet.getNbtCompound();
-        this.manaStored = compound.getDouble("manaStored");
+        this.manaStored = Math.max(0.0D,
+                Math.min(this.maxManaStored, compound.getDouble("manaStored")));
     }
 
     public void setShouldSync() {

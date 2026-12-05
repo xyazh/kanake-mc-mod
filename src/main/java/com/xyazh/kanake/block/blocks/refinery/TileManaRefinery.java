@@ -1,6 +1,7 @@
 package com.xyazh.kanake.block.blocks.refinery;
 
 import com.xyazh.kanake.block.blocks.TileManaStorageBase;
+import com.xyazh.kanake.common.ConfigLoader;
 import com.xyazh.kanake.recipes.refinery.ManaRefineryRecipe;
 import com.xyazh.kanake.recipes.refinery.ManaRefineryRecipeManager;
 import net.minecraft.block.state.IBlockState;
@@ -27,8 +28,9 @@ import java.util.List;
 
 /**
  * The mana refinery. It has one input slot and nine output slots. A recipe's
- * third field is its total mana cost; the machine spends one mana per tick,
- * so the cost is also the number of productive ticks.
+ * third field is its total mana cost. By default the machine spends one mana
+ * per tick, so the cost is also the number of productive ticks; the rate and
+ * the internal buffer are configurable.
  *
  * <p>Input is not consumed until the run finishes, and the input slot is
  * locked while the run is active. If mana runs out or the output is full, the
@@ -50,7 +52,16 @@ public class TileManaRefinery extends TileManaStorageBase {
 
     public TileManaRefinery() {
         super();
-        this.maxManaStored = MAX_MANA;
+        this.maxManaStored = ConfigLoader.refineryMaxMana;
+    }
+
+    private static double manaPerTick() {
+        return Math.max(0.0001D, ConfigLoader.refineryManaPerTick);
+    }
+
+    private static int getDurationTicks(@Nonnull ManaRefineryRecipe recipe) {
+        long ticks = (long) Math.ceil(recipe.getEnergyCost() / manaPerTick());
+        return ticks > Integer.MAX_VALUE ? Integer.MAX_VALUE : (int) ticks;
     }
 
     /**
@@ -198,23 +209,25 @@ public class TileManaRefinery extends TileManaStorageBase {
             return;
         }
 
+        int duration = getDurationTicks(this.recipe);
         // A finished recipe waits here when its output could not be inserted.
-        if (this.progress >= this.recipe.getEnergyCost()) {
+        if (this.progress >= duration) {
             this.finishRun();
             return;
         }
 
-        if (this.manaStored < MANA_PER_TICK) {
+        double manaCost = manaPerTick();
+        if (this.manaStored < manaCost) {
             return;
         }
-        double extracted = this.extractMana(MANA_PER_TICK);
-        if (extracted < MANA_PER_TICK) {
+        double extracted = this.extractMana(manaCost);
+        if (extracted < manaCost) {
             return;
         }
 
         ++this.progress;
         this.markDirty();
-        if (this.progress >= this.recipe.getEnergyCost()) {
+        if (this.progress >= duration) {
             this.finishRun();
         }
     }

@@ -3,6 +3,7 @@ package com.xyazh.kanake;
 import com.xyazh.kanake.common.ConfigLoader;
 import com.xyazh.kanake.entity.NuclearStrikeChunkLoader;
 import com.xyazh.kanake.gen.GenOreHarmoniumCrystal;
+import com.xyazh.kanake.gen.GenOrePolluteSalt;
 import com.xyazh.kanake.gui.ModGuis;
 import com.xyazh.kanake.init.LoopThread;
 import com.xyazh.kanake.init.RegistryHandler;
@@ -16,6 +17,7 @@ import com.xyazh.kanake.recipes.inscriber.InscriberRecipes;
 import com.xyazh.kanake.recipes.mono.MonoRecipes;
 import com.xyazh.kanake.recipes.refinery.ManaRefineryRecipes;
 import com.xyazh.kanake.recipes.shaper.ShaperRecipes;
+import com.xyazh.kanake.recipes.worldcraft.WorldCraftRecipes;
 import com.xyazh.kanake.util.Reference;
 import com.xyazh.kanake.world.ModWorlds;
 import net.minecraftforge.fml.common.Loader;
@@ -72,6 +74,7 @@ public class Kanake
         LoopThread.creatThread();
         RegistryHandler.preInitRegistries(event);
         GameRegistry.registerWorldGenerator(new GenOreHarmoniumCrystal(),130);
+        GameRegistry.registerWorldGenerator(new GenOrePolluteSalt(),130);
         NuclearStrikeChunkLoader.registerCallback();
 
         network.registerMessage(new SpawnParticlesHandler(),SpawnParticlesPacket.class,0,Side.CLIENT);
@@ -106,6 +109,10 @@ public class Kanake
         }
         ModGuis.registerGuis();
         RegistryHandler.registerOreDictionary();
+        // Run on both sides; the registry has an internal once-guard. This
+        // also covers integrated servers, where the lifecycle event may be
+        // dispatched with the client side.
+        com.xyazh.kanake.entity.EntitySpawnRegistry.register();
         // Pre-init normally registers this already. Calling it here as well is
         // harmless and covers unusual load orders where the mod instance was
         // not available during preInit.
@@ -118,6 +125,8 @@ public class Kanake
         MonoRecipes.reload();
         AnalyzerRecipes.reload();
         ManaRefineryRecipes.reload();
+        com.xyazh.kanake.recipes.praisealtar.PraiseAltarRecipes.reload();
+        WorldCraftRecipes.reload();
         InscriberRecipes.reload();
         ShaperRecipes.reload();
         MyBrewing.addBrewingRecipes();

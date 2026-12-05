@@ -1,19 +1,23 @@
 package com.xyazh.kanake.block.blocks.manaconnector;
 
+import com.xyazh.kanake.common.ConfigLoader;
+
 /**
  * Level data shared by mana receivers and transmitters.
  *
  * <p>Only connectors of the same tier may be linked. Higher tiers support more
- * simultaneous links, move mana faster and keep the lossless range longer.</p>
+ * simultaneous links, move mana faster and keep the lossless range longer.
+ * The maximum link count of each tier is read from the
+ * {@code mana_connectors} config category.</p>
  *
  * <p>Loss model: up to {@link #losslessRange} blocks a link transfers without
  * loss. From there the efficiency falls linearly to 0% at {@link #maxRange};
  * links at or beyond {@code maxRange} cannot be created.</p>
  */
 public enum ManaConnectorTier {
-    TIER_1(1, "I", 1, 2.0D, 8.0D, 16.0D, 0xFF66E6, -0.08D),
-    TIER_2(2, "II", 2, 8.0D, 24.0D, 48.0D, 0xD24DFF, 0.04D),
-    TIER_3(3, "III", 4, 32.0D, 64.0D, 128.0D, 0xA64DFF, 0.10D);
+    TIER_1(1, "I", 4, 2.0D, 8.0D, 16.0D, 0xFF66E6, -0.08D),
+    TIER_2(2, "II", 16, 8.0D, 24.0D, 48.0D, 0xD24DFF, 0.04D),
+    TIER_3(3, "III", 64, 32.0D, 64.0D, 128.0D, 0xA64DFF, 0.10D);
 
     /** Ticks per second used only for tooltip display. */
     public static final double TICKS_PER_SECOND = 20.0D;
@@ -54,7 +58,15 @@ public enum ManaConnectorTier {
     }
 
     public int getMaxConnections() {
-        return this.maxConnections;
+        switch (this.level) {
+            case 2:
+                return Math.max(1, ConfigLoader.manaConnectorTier2MaxConnections);
+            case 3:
+                return Math.max(1, ConfigLoader.manaConnectorTier3MaxConnections);
+            case 1:
+            default:
+                return Math.max(1, ConfigLoader.manaConnectorTier1MaxConnections);
+        }
     }
 
     /** Mana moved per tick by one link. */

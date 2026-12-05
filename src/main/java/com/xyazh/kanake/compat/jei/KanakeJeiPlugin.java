@@ -8,11 +8,16 @@ import com.xyazh.kanake.recipes.inscriber.InscriberRecipeManager;
 import com.xyazh.kanake.recipes.inscriber.InscriberRecipes;
 import com.xyazh.kanake.recipes.mono.MonoRecipe;
 import com.xyazh.kanake.recipes.mono.MonoRecipeManager;
+import com.xyazh.kanake.recipes.praisealtar.PraiseAltarRecipe;
+import com.xyazh.kanake.recipes.praisealtar.PraiseAltarRecipeManager;
+import com.xyazh.kanake.recipes.praisealtar.PraiseAltarRecipes;
 import com.xyazh.kanake.recipes.refinery.ManaRefineryRecipe;
 import com.xyazh.kanake.recipes.refinery.ManaRefineryRecipeManager;
 import com.xyazh.kanake.recipes.shaper.ShaperRecipe;
 import com.xyazh.kanake.recipes.shaper.ShaperRecipeManager;
 import com.xyazh.kanake.recipes.shaper.ShaperRecipes;
+import com.xyazh.kanake.recipes.worldcraft.WorldCraftRecipe;
+import com.xyazh.kanake.recipes.worldcraft.WorldCraftRecipes;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.IModRegistry;
 import mezz.jei.api.JEIPlugin;
@@ -35,7 +40,9 @@ public class KanakeJeiPlugin implements IModPlugin {
                 new MonoRecipeCategory(registration.getJeiHelpers().getGuiHelper()),
                 new ManaRefineryRecipeCategory(registration.getJeiHelpers().getGuiHelper()),
                 new InscriberRecipeCategory(registration.getJeiHelpers().getGuiHelper()),
-                new ShaperRecipeCategory(registration.getJeiHelpers().getGuiHelper()));
+                new ShaperRecipeCategory(registration.getJeiHelpers().getGuiHelper()),
+                new PraiseAltarDetailCategory(registration.getJeiHelpers().getGuiHelper()),
+                new WorldCraftRecipeCategory(registration.getJeiHelpers().getGuiHelper()));
     }
 
     @Override
@@ -90,5 +97,30 @@ public class KanakeJeiPlugin implements IModPlugin {
         registry.addRecipes(shaperRecipes, ShaperRecipeCategory.UID);
         registry.addRecipeCatalyst(new ItemStack(ModBlocks.MANA_SHAPER),
                 ShaperRecipeCategory.UID);
+
+        if (PraiseAltarRecipeManager.size() == 0) {
+            PraiseAltarRecipes.reload();
+        }
+        List<PraiseAltarRecipe> altarRecipes =
+                new ArrayList<>(PraiseAltarRecipeManager.getRecipes());
+        altarRecipes.sort((left, right) ->
+                Double.compare(right.getBaseWeight(), left.getBaseWeight()));
+        List<PraiseAltarRecipeWrapper> detailRecipes = new ArrayList<>();
+        for (PraiseAltarRecipe recipe : altarRecipes) {
+            detailRecipes.add(new PraiseAltarRecipeWrapper(recipe, true));
+        }
+        registry.addRecipes(detailRecipes, PraiseAltarDetailCategory.UID);
+        registry.addRecipeCatalyst(new ItemStack(ModBlocks.PRAISE_ALTAR),
+                PraiseAltarDetailCategory.UID);
+
+        List<WorldCraftRecipeWrapper> worldCraftRecipes = new ArrayList<>();
+        for (WorldCraftRecipe recipe : WorldCraftRecipes.getRecipes()) {
+            worldCraftRecipes.add(new WorldCraftRecipeWrapper(recipe));
+        }
+        registry.addRecipes(worldCraftRecipes, WorldCraftRecipeCategory.UID);
+        registry.addRecipeCatalyst(new ItemStack(ModBlocks.PRAISE_ALTAR),
+                WorldCraftRecipeCategory.UID);
+        registry.addRecipeCatalyst(new ItemStack(ModBlocks.MONO),
+                WorldCraftRecipeCategory.UID);
     }
 }

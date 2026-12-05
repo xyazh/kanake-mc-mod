@@ -1,9 +1,12 @@
 itemGroup.knk_items=Concise Magic | Items & Spells
 itemGroup.knk_machines=Concise Magic | Machines
 itemGroup.knk_materials=Concise Magic | Materials
+itemGroup.knk_blocks=Concise Magic | Blocks
+
 itemGroup.knk_emblems=Concise Magic | Emblems
 
 tile.harmonium_crystal_ore.name=Harmonium Crystal Ore
+tile.pollute_salt_ore.name=Polluted Salt Ore
 tile.mono.desc=Infuses the power of elements.
 tile.mono.desc.1=Consumes mana while a recipe runs. Low mana interrupts it.
 tile.mono.desc.2=Charge it with a mana receiver, converter, or mana container.
@@ -304,3 +307,36 @@ tile.machine_frame.name=Machine Frame
 tile.machine_frame.desc=An empty chassis made from the shared machine base, pillars, and glass panels.
 item.mana_circuit.name=Mana Circuit
 item.gold_plate.name=Gold Plate
+
+tile.harmonium_crystal_block.name=Harmonium Crystal Block
+tile.harmonium_crystal_pure_block.name=Pure Harmonium Crystal Block
+tile.harmonium_crystal_magic_block.name=Magic-Infused Harmonium Crystal Block
+tile.blood_crystal_block.name=Blood Crystal Block
+
+tile.praise_altar.name=Praise Altar
+tile.praise_altar.desc=A sacred three-tier quartz and crystal summoning altar with twelve pedestals and floating spires.
+tile.praise_altar.desc.1=Right-click to attempt a summoning. If no product is selected, pedestal items are consumed to gain praise.
+tile.praise_altar.desc.2=Right-click with a concept item to consume it and 10 mana for its praise value.
+item.praise_altar_sp.name=Praise Altar Placer
+item.praise_altar_sp.desc=Right-click the ground to place the three-tier praise altar, including floating spires, halo and crown.
+message.praise_altar.invalid_structure=The praise altar structure is incomplete.
+message.praise_altar.no_mana=Not enough mana.
+message.praise_altar.status=Ice:%s Fire:%s Speed:%s Magic:%s Spacetime:%s Quantity:%s Opposite:%s
+message.praise_altar_sp.fail=There is not enough room to place the praise altar.
+praise.kanake.ice=Ice Praise
+praise.kanake.fire=Fire Praise
+praise.kanake.speed=Speed Praise
+praise.kanake.magic=Magic Praise
+praise.kanake.spacetime=Spacetime Praise
+praise.kanake.quantity=Quantity Praise
+praise.kanake.opposite=Opposite Praise
+
+
+jei.kanake.praise_altar_detail=Praise Altar: Summoning Details
+jei.kanake.praise_altar.base_weight=Base weight: %s
+jei.kanake.praise_altar.minimum_mana=Minimum mana: %s
+jei.kanake.praise_altar.mana_cost=Mana cost: %s
+jei.kanake.praise_altar.formula=Weight = base + Σ(internal × required)
+jei.kanake.world_craft=Altar Core World Crafting
+jei.kanake.world_craft.drop=Drop the core and all required structure blocks at the same spot
+

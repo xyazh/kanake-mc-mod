@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "###",
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "kanake:harmonium_crystal"
+    }
+  },
+  "result": {
+    "item": "kanake:harmonium_crystal_block",
+    "count": 1
+  }
+}

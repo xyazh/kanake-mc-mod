@@ -6,23 +6,28 @@ import com.xyazh.kanake.block.blocks.rail.WSRailPoweredBase;
 import com.xyazh.kanake.damage.CleanDamage;
 import com.xyazh.kanake.damage.KillSlimeDamage;
 import com.xyazh.kanake.entity.EntityShoot;
+import com.xyazh.kanake.entity.EntityTreeMan;
 import com.xyazh.kanake.entity.EntityWSKnight;
 import com.xyazh.kanake.item.ModItems;
 import com.xyazh.kanake.util.ParticleUtil;
 import net.minecraft.block.Block;
+import net.minecraft.block.material.Material;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.MoverType;
 import net.minecraft.entity.effect.EntityLightningBolt;
 import net.minecraft.entity.item.EntityItem;
 import net.minecraft.entity.item.EntityMinecart;
 import net.minecraft.entity.monster.EntitySlime;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.Explosion;
 import net.minecraft.world.World;
+import net.minecraftforge.event.world.BlockEvent;
 
 import net.minecraftforge.event.entity.living.*;
 import net.minecraftforge.event.entity.minecart.MinecartUpdateEvent;
@@ -105,6 +110,23 @@ public class Event {
             event.setAmount(TileClean.DAMAGE);
         }
     }
+
+    @SubscribeEvent
+    public static void onTreeChopped(BlockEvent.BreakEvent event) {
+        World world = event.getWorld();
+        if (world.isRemote || event.getState().getMaterial() != Material.WOOD) {
+            return;
+        }
+        EntityPlayer player = event.getPlayer();
+        if (player == null) {
+            return;
+        }
+        AxisAlignedBB area = new AxisAlignedBB(event.getPos()).grow(16.0D);
+        for (EntityTreeMan tree : world.getEntitiesWithinAABB(EntityTreeMan.class, area)) {
+            tree.provoke(player);
+        }
+    }
+
 
     @SubscribeEvent()
     public static void getCollisionBoxes(GetCollisionBoxesEvent event){

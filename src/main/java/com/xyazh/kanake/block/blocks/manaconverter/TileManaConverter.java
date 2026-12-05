@@ -3,6 +3,7 @@ package com.xyazh.kanake.block.blocks.manaconverter;
 import cofh.redstoneflux.api.IEnergyReceiver;
 import com.xyazh.kanake.api.IManaStorage;
 import com.xyazh.kanake.block.blocks.TileManaStorageBase;
+import com.xyazh.kanake.common.ConfigLoader;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.network.NetworkManager;
 import net.minecraft.network.play.server.SPacketUpdateTileEntity;
@@ -55,7 +56,7 @@ public class TileManaConverter extends TileManaStorageBase
 
     public TileManaConverter() {
         super();
-        this.maxManaStored = MANA_CAPACITY;
+        this.maxManaStored = ConfigLoader.converterMaxMana;
     }
 
     public int getEnergyStored() {

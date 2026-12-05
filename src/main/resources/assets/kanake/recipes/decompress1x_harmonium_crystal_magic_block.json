@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "kanake:harmonium_crystal_magic_block"
+    }
+  ],
+  "result": {
+    "item": "kanake:harmonium_crystal_magic",
+    "count": 9
+  }
+}

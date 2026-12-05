@@ -1,6 +1,7 @@
 package com.xyazh.kanake.block.blocks.plantaccelerator;
 
 import com.xyazh.kanake.block.blocks.TileManaStorageBase;
+import com.xyazh.kanake.common.ConfigLoader;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockCrops;
 import net.minecraft.block.IGrowable;
@@ -45,7 +46,11 @@ public class TilePlantAccelerator extends TileManaStorageBase {
 
     public TilePlantAccelerator() {
         super();
-        this.maxManaStored = MAX_MANA;
+        this.maxManaStored = ConfigLoader.plantAcceleratorMaxMana;
+    }
+
+    private static double manaPerTick() {
+        return Math.max(0.0001D, ConfigLoader.plantAcceleratorManaPerTick);
     }
 
     public boolean isWorking() {
@@ -85,11 +90,12 @@ public class TilePlantAccelerator extends TileManaStorageBase {
         }
 
         IGrowable growable = (IGrowable) cropBlock;
-        if (this.manaStored < MANA_PER_TICK) {
+        double manaCost = manaPerTick();
+        if (this.manaStored < manaCost) {
             return;
         }
-        double extracted = this.extractMana(MANA_PER_TICK);
-        if (extracted < MANA_PER_TICK) {
+        double extracted = this.extractMana(manaCost);
+        if (extracted < manaCost) {
             return;
         }
         this.working = true;

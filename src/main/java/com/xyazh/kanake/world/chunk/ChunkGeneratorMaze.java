@@ -1,5 +1,9 @@
 package com.xyazh.kanake.world.chunk;
 
+import com.xyazh.kanake.entity.EntityMagicWitch;
+import com.xyazh.kanake.entity.EntityTreeMan;
+import com.xyazh.kanake.entity.EntityWSKnight;
+import com.xyazh.kanake.entity.EntityWSSoul;
 import com.xyazh.kanake.util.PerlinNoise2d;
 import com.xyazh.kanake.util.Vec3d;
 import com.xyazh.kanake.world.tree.BigTreeGenerateManager;
@@ -334,9 +338,33 @@ public class ChunkGeneratorMaze implements IChunkGenerator {
 
     @Nonnull
     @Override
-    public List<Biome.SpawnListEntry> getPossibleCreatures(@Nonnull EnumCreatureType creatureType, @Nonnull BlockPos pos) {
+    public List<Biome.SpawnListEntry> getPossibleCreatures(@Nonnull EnumCreatureType creatureType,
+                                                           @Nonnull BlockPos pos) {
         Biome biome = this.world.getBiome(pos);
-        return biome.getSpawnableList(creatureType);
+        List<Biome.SpawnListEntry> original = biome.getSpawnableList(creatureType);
+        List<Biome.SpawnListEntry> result = new ArrayList<>();
+        if (original != null) {
+            for (Biome.SpawnListEntry entry : original) {
+                // Replace the normal entries with the maze's doubled weights
+                // below, so the custom dimension does not accumulate duplicate
+                // entries or keep the overworld weight.
+                if (entry.entityClass == EntityWSKnight.class
+                        || entry.entityClass == EntityMagicWitch.class
+                        || entry.entityClass == EntityWSSoul.class
+                        || entry.entityClass == EntityTreeMan.class) {
+                    continue;
+                }
+                result.add(entry);
+            }
+        }
+        if (creatureType == EnumCreatureType.MONSTER) {
+            result.add(new Biome.SpawnListEntry(EntityWSKnight.class, 4, 1, 2));
+            result.add(new Biome.SpawnListEntry(EntityMagicWitch.class, 2, 1, 1));
+            result.add(new Biome.SpawnListEntry(EntityWSSoul.class, 2, 1, 1));
+        } else if (creatureType == EnumCreatureType.CREATURE) {
+            result.add(new Biome.SpawnListEntry(EntityTreeMan.class, 4, 1, 2));
+        }
+        return result;
     }
 
 

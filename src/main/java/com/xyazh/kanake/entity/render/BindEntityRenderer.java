@@ -2,6 +2,8 @@ package com.xyazh.kanake.entity.render;
 
 import com.xyazh.kanake.entity.*;
 import com.xyazh.kanake.util.Reference;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.entity.RenderEntityItem;
 import net.minecraftforge.client.event.ModelRegistryEvent;
 import net.minecraftforge.fml.client.registry.RenderingRegistry;
 import net.minecraftforge.fml.common.Mod;
@@ -19,6 +21,9 @@ public class BindEntityRenderer {
         RenderingRegistry.registerEntityRenderingHandler(EntityEye.class, RenderEye::new);
         RenderingRegistry.registerEntityRenderingHandler(EntityTreeMan.class, RenderTreeMan::new);
         RenderingRegistry.registerEntityRenderingHandler(EntityForeverItem.class, RenderForeverItem::new);
+        RenderingRegistry.registerEntityRenderingHandler(EntityAltarCoreItem.class,
+                manager -> new RenderEntityItem(manager,
+                        Minecraft.getMinecraft().getRenderItem()));
         RenderingRegistry.registerEntityRenderingHandler(EntityShield.class,RenderShield::new);
         RenderingRegistry.registerEntityRenderingHandler(EntityBall.class, RenderBall::new);
         RenderingRegistry.registerEntityRenderingHandler(EntityBiimu.class, RenderBiimu::new);

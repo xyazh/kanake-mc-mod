@@ -3,6 +3,7 @@ package com.xyazh.kanake.common;
 import com.xyazh.kanake.Kanake;
 import com.xyazh.kanake.recipes.analyzer.AnalyzerRecipes;
 import com.xyazh.kanake.recipes.mono.MonoRecipes;
+import com.xyazh.kanake.recipes.praisealtar.PraiseAltarRecipes;
 import com.xyazh.kanake.recipes.inscriber.InscriberRecipes;
 import com.xyazh.kanake.recipes.refinery.ManaRefineryRecipes;
 import com.xyazh.kanake.recipes.shaper.ShaperRecipes;
@@ -82,13 +83,47 @@ public class ConfigLoader
      */
     public static String[] shaperRecipeLines = ShaperRecipes.DEFAULT_RECIPE_LINES;
 
+    // ------------------------------------------------------------------
+    // Mana connectors
+    // ------------------------------------------------------------------
+    public static int manaConnectorTier1MaxConnections = 4;
+    public static int manaConnectorTier2MaxConnections = 16;
+    public static int manaConnectorTier3MaxConnections = 64;
+
+    // ------------------------------------------------------------------
+    // Machine mana buffers and consumption rates
+    // ------------------------------------------------------------------
+    public static double analyzerMaxMana = 200.0D;
+    public static double analyzerManaPerTick = 0.25D;
+    public static double refineryMaxMana = 200.0D;
+    public static double refineryManaPerTick = 1.0D;
+    public static double inscriberMaxMana = 2000.0D;
+    public static double inscriberManaPerSecond = 4.0D;
+    public static double shaperMaxMana = 2000.0D;
+    public static double shaperManaPerSecond = 20.0D;
+    public static double plantAcceleratorMaxMana = 200.0D;
+    public static double plantAcceleratorManaPerTick = 5.0D;
+    public static double monoCoreMaxMana = 2000.0D;
+    public static double monoCoreManaPerTick = 1.0D;
+    public static double converterMaxMana = 2000.0D;
+    public static double solarFurnaceMaxMana = 200.0D;
+    public static double manaStoveMaxMana = 200.0D;
+    public static double manaStorageMaxMana = 4800.0D;
+
+    /**
+     * Praise altar summoning recipes. Format:
+     * {@code product|baseWeight|minimumMana|manaCost|ice|fire|speed|magic|spacetime|quantity|opposite}.
+     * The list is authoritative; changes take effect after restarting.
+     */
+    public static String[] praiseAltarRecipeLines = PraiseAltarRecipes.DEFAULT_RECIPE_LINES;
+
     /** Whether runes and emblems are added to chest loot tables. */
     public static boolean chestLootEnabled = true;
     /** Per-rarity chance that a chest contains one rune or emblem. */
-    public static double chestChanceCommon = 0.20D;
-    public static double chestChanceUncommon = 0.08D;
-    public static double chestChanceRare = 0.03D;
-    public static double chestChanceEpic = 0.01D;
+    public static double chestChanceCommon = 1.00D;
+    public static double chestChanceUncommon = 0.40D;
+    public static double chestChanceRare = 0.15D;
+    public static double chestChanceEpic = 0.05D;
 
     /** Whether magic witches can drop runes and emblems. */
     public static boolean witchLootEnabled = true;
@@ -104,6 +139,11 @@ public class ConfigLoader
 
     private static double clampChance(double value) {
         return Math.max(0.0D, Math.min(1.0D, value));
+    }
+
+    private static double positive(double value) {
+        return value > 0.0D && !Double.isNaN(value) && !Double.isInfinite(value)
+                ? value : 1.0D;
     }
 
     /**
@@ -161,6 +201,47 @@ public class ConfigLoader
                 "Animate the super-tier scroll item icons (rotating arrays, pulsing spell cores).").getBoolean();
         scrollIconAnimationSpeed = clampFloat((float) config.get("render", "scrollIconAnimationSpeed", 1.0,
                 "Animation speed multiplier for the super-tier scroll item icons (0.0 - 3.0).").getDouble(), 0.0f, 3.0f);
+
+        manaConnectorTier1MaxConnections = Math.max(1, config.get("mana_connectors", "tier1MaxConnections", 4,
+                "Maximum simultaneous links for tier I mana connectors.").getInt());
+        manaConnectorTier2MaxConnections = Math.max(1, config.get("mana_connectors", "tier2MaxConnections", 16,
+                "Maximum simultaneous links for tier II mana connectors.").getInt());
+        manaConnectorTier3MaxConnections = Math.max(1, config.get("mana_connectors", "tier3MaxConnections", 64,
+                "Maximum simultaneous links for tier III mana connectors.").getInt());
+
+        analyzerMaxMana = positive(config.get("mana_machines", "analyzerMaxMana", 200.0D,
+                "Mana analyzer internal buffer capacity.").getDouble());
+        analyzerManaPerTick = positive(config.get("mana_machines", "analyzerManaPerTick", 0.25D,
+                "Mana analyzer mana consumed per tick while running; one run costs 50 mana.").getDouble());
+        refineryMaxMana = positive(config.get("mana_machines", "refineryMaxMana", 200.0D,
+                "Mana refinery internal buffer capacity.").getDouble());
+        refineryManaPerTick = positive(config.get("mana_machines", "refineryManaPerTick", 1.0D,
+                "Mana refinery mana consumed per tick while running.").getDouble());
+        inscriberMaxMana = positive(config.get("mana_machines", "inscriberMaxMana", 2000.0D,
+                "Magic inscriber internal buffer capacity.").getDouble());
+        inscriberManaPerSecond = positive(config.get("mana_machines", "inscriberManaPerSecond", 4.0D,
+                "Magic inscriber mana consumed per second while running.").getDouble());
+        shaperMaxMana = positive(config.get("mana_machines", "shaperMaxMana", 2000.0D,
+                "Magic shaper internal buffer capacity.").getDouble());
+        shaperManaPerSecond = positive(config.get("mana_machines", "shaperManaPerSecond", 20.0D,
+                "Magic shaper mana consumed per second while running.").getDouble());
+        plantAcceleratorMaxMana = positive(config.get("mana_machines", "plantAcceleratorMaxMana", 200.0D,
+                "Plant accelerator internal buffer capacity.").getDouble());
+        plantAcceleratorManaPerTick = positive(config.get("mana_machines", "plantAcceleratorManaPerTick", 5.0D,
+                "Plant accelerator mana consumed per tick while growing crops.").getDouble());
+        monoCoreMaxMana = positive(config.get("mana_machines", "monoCoreMaxMana", 2000.0D,
+                "Pedestal core internal buffer capacity.").getDouble());
+        monoCoreManaPerTick = positive(config.get("mana_machines", "monoCoreManaPerTick", 1.0D,
+                "Pedestal core mana consumed per tick while working.").getDouble());
+        converterMaxMana = positive(config.get("mana_machines", "converterMaxMana", 2000.0D,
+                "Mana converter internal mana buffer capacity.").getDouble());
+        solarFurnaceMaxMana = positive(config.get("mana_machines", "solarFurnaceMaxMana", 200.0D,
+                "Solar mana furnace internal buffer capacity.").getDouble());
+        manaStoveMaxMana = positive(config.get("mana_machines", "manaStoveMaxMana", 200.0D,
+                "Mana stove internal buffer capacity.").getDouble());
+        manaStorageMaxMana = positive(config.get("mana_machines", "manaStorageMaxMana", 4800.0D,
+                "Mana storage block internal buffer capacity.").getDouble());
+
         analyzerRecipeLines = config.getStringList("recipes", "mana_analyzer",
                 AnalyzerRecipes.DEFAULT_RECIPE_LINES,
                 "Mana analyzer recipes. Format: <input>|<product>*amount,<product>*amount. "
@@ -183,8 +264,9 @@ public class ConfigLoader
                 ManaRefineryRecipes.DEFAULT_RECIPE_LINES,
                 "Mana refinery recipes. Format: <input>*amount|<output>*amount[,<output>*amount...]|energy. "
                         + "Input and output may be <mod:item> or <ore:oreName>; multiple outputs are comma-separated. "
-                        + "The machine stores 200 mana and consumes 1 mana per tick; "
-                        + "energy is therefore the run duration in ticks. "
+                        + "By default the machine stores 200 mana and consumes 1 mana per tick; "
+                        + "energy is therefore the run duration in ticks at the default rate. "
+                        + "The buffer and rate can be changed in the mana_machines category. "
                         + "For an ore output, the candidate with the fewest ore-dictionary "
                         + "names is selected. A missing input skips the line; unavailable "
                         + "output entries are omitted, and the line is kept when at least "
@@ -211,7 +293,8 @@ public class ConfigLoader
                         + "<mod:item> or <ore:oreName>. An ore product uses the candidate "
                         + "with the fewest ore-dictionary names; a line whose output ore "
                         + "dictionary has no item is skipped silently. Energy is the total "
-                        + "mana cost and the machine consumes 4 mana per second. "
+                        + "mana cost; the machine consumes 4 mana per second by default. "
+                        + "The buffer and rate can be changed in the mana_machines category. "
                         + "This list is authoritative; changes take effect after restarting "
                         + "the game/server.");
         // Normalize the legacy magicCrystal ore token before matching legacy
@@ -232,22 +315,30 @@ public class ConfigLoader
                         + "The mold is kept unless its break chance triggers. Inputs and "
                         + "products may be <mod:item> or <ore:oreName>. An ore product uses "
                         + "the candidate with the fewest ore-dictionary names; a line whose "
-                        + "output ore has no item is skipped silently. The machine consumes "
-                        + "1 mana per tick, so energy is the run duration in ticks. "
+                        + "output ore has no item is skipped silently. By default the machine "
+                        + "consumes 1 mana per tick, so energy is the run duration in ticks at "
+                        + "the default rate. The buffer and rate can be changed in the "
+                        + "mana_machines category. "
                         + "This list is authoritative; changes take effect after restarting "
                         + "the game/server.");
         shaperRecipeLines = OreDictMigration.replaceLegacyNames(shaperRecipeLines);
         shaperRecipeLines = ShaperRecipes.migrateLegacyLines(shaperRecipeLines);
         saveStringList(config, "mana_shaper", "recipes", shaperRecipeLines);
+        praiseAltarRecipeLines = config.getStringList("recipes", "praise_altar",
+                PraiseAltarRecipes.DEFAULT_RECIPE_LINES,
+                "Praise altar summoning recipes. Format: "
+                        + "product|baseWeight|minimumMana|manaCost|ice|fire|speed|magic|spacetime|quantity|opposite. "
+                        + "manaCost is clamped below minimumMana. "
+                        + "This list is authoritative; changes take effect after restarting.");
         chestLootEnabled = config.get("loot", "chestLootEnabled", true,
                 "Add runes and emblems to chest loot tables.").getBoolean();
-        chestChanceCommon = clampChance(config.get("loot", "chestChanceCommon", 0.20D,
+        chestChanceCommon = clampChance(config.get("loot", "chestChanceCommon", 1.00D,
                 "Chance per chest for one common rune or emblem (0.0 - 1.0).").getDouble());
-        chestChanceUncommon = clampChance(config.get("loot", "chestChanceUncommon", 0.08D,
+        chestChanceUncommon = clampChance(config.get("loot", "chestChanceUncommon", 0.40D,
                 "Chance per chest for one uncommon rune or emblem (0.0 - 1.0).").getDouble());
-        chestChanceRare = clampChance(config.get("loot", "chestChanceRare", 0.03D,
+        chestChanceRare = clampChance(config.get("loot", "chestChanceRare", 0.15D,
                 "Chance per chest for one rare rune or emblem (0.0 - 1.0).").getDouble());
-        chestChanceEpic = clampChance(config.get("loot", "chestChanceEpic", 0.01D,
+        chestChanceEpic = clampChance(config.get("loot", "chestChanceEpic", 0.05D,
                 "Chance per chest for one epic rune or emblem (0.0 - 1.0).").getDouble());
         witchLootEnabled = config.get("loot", "witchLootEnabled", true,
                 "Allow magic witches to drop runes and emblems.").getBoolean();
@@ -276,6 +367,16 @@ public class ConfigLoader
                 + ", manaInscriberRecipes=" + manaInscriberRecipeLines.length
                 + ", shaperRecipes=" + shaperRecipeLines.length
                 + ", monoRecipes=" + monoRecipeLines.length
+                + ", manaConnectorTiers=" + manaConnectorTier1MaxConnections
+                + "/" + manaConnectorTier2MaxConnections
+                + "/" + manaConnectorTier3MaxConnections
+                + ", analyzerManaPerTick=" + analyzerManaPerTick
+                + ", refineryManaPerTick=" + refineryManaPerTick
+                + ", inscriberManaPerSecond=" + inscriberManaPerSecond
+                + ", shaperManaPerSecond=" + shaperManaPerSecond
+                + ", plantAcceleratorManaPerTick=" + plantAcceleratorManaPerTick
+                + ", monoCoreManaPerTick=" + monoCoreManaPerTick
+                + ", praiseAltarRecipes=" + praiseAltarRecipeLines.length
                 + ", chestLootEnabled=" + chestLootEnabled
                 + ", witchLootEnabled=" + witchLootEnabled);
     }

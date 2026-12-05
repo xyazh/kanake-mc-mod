@@ -1,6 +1,7 @@
 package com.xyazh.kanake.block.blocks.analyzer;
 
 import com.xyazh.kanake.block.blocks.TileManaStorageBase;
+import com.xyazh.kanake.common.ConfigLoader;
 import com.xyazh.kanake.recipes.analyzer.AnalyzerRecipe;
 import com.xyazh.kanake.recipes.analyzer.AnalyzerRecipeManager;
 import net.minecraft.block.state.IBlockState;
@@ -22,7 +23,9 @@ import java.util.List;
 
 /**
  * The mana analyzer. It holds one input stack and up to nine output stacks.
- * A run costs 50 mana and takes 200 ticks (10 seconds at 20 TPS).
+ * A run costs 50 mana. By default the machine consumes 0.25 mana per tick, so
+ * a run takes 200 ticks (10 seconds at 20 TPS). The consumption rate and the
+ * internal buffer are configurable.
  */
 public class TileManaAnalyzer extends TileManaStorageBase {
     public static final double MAX_MANA = 200.0D;
@@ -38,7 +41,13 @@ public class TileManaAnalyzer extends TileManaStorageBase {
 
     public TileManaAnalyzer() {
         super();
-        this.maxManaStored = MAX_MANA;
+        this.maxManaStored = ConfigLoader.analyzerMaxMana;
+    }
+
+    private static int runTicks() {
+        long ticks = (long) Math.ceil(MANA_PER_RUN
+                / Math.max(0.0001D, ConfigLoader.analyzerManaPerTick));
+        return ticks > Integer.MAX_VALUE ? Integer.MAX_VALUE : (int) ticks;
     }
 
     /**
@@ -140,7 +149,7 @@ public class TileManaAnalyzer extends TileManaStorageBase {
                 return;
             }
             ++this.progress;
-            if (this.progress >= RUN_TICKS) {
+            if (this.progress >= runTicks()) {
                 this.finishRun();
             }
             return;

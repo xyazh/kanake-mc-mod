@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "DPD",
+    "PMP",
+    "DPD"
+  ],
+  "key": {
+    "D": {
+      "type": "forge:ore_dict",
+      "ore": "dye"
+    },
+    "P": {
+      "type": "forge:ore_dict",
+      "ore": "paper"
+    },
+    "M": {
+      "type": "forge:ore_dict",
+      "ore": "dustMagic"
+    }
+  },
+  "result": {
+    "item": "kanake:emblem_base",
+    "count": 4
+  }
+}

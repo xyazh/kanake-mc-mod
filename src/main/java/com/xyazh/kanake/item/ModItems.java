@@ -199,6 +199,7 @@ public class ModItems {
     public static final Item FLY_NECKLACE = new ItemFlyNecklace("fly_necklace")
             .setCreativeTab(ModCreativeTab.KNK_ITEMS);
     public static final Item MONO_SP = new ItemMonoSP("mono_sp").setCreativeTab(ModCreativeTab.KNK_MACHINES);
+    public static final Item PRAISE_ALTAR_SP = new ItemPraiseAltarSP("praise_altar_sp").setCreativeTab(ModCreativeTab.KNK_MACHINES);
     public static final Item MONO_SUB = new ItemBase("mono_sub").setCreativeTab(ModCreativeTab.KNK_MATERIALS);
     public static final Item MONO_FRAME = new ItemBase("mono_frame").setCreativeTab(ModCreativeTab.KNK_MATERIALS);
 
