@@ -24,6 +24,7 @@
     }
   },
   "result": {
-    "item": "kanake:mana_circuit"
+    "item": "kanake:mana_circuit",
+    "count": 4
   }
 }

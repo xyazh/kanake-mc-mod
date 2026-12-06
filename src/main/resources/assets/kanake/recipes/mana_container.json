@@ -16,7 +16,7 @@
     },
     "L": {
       "type": "forge:ore_dict",
-      "ore": "blockLapis"
+      "ore": "gemLapis"
     }
   },
   "result": {
