@@ -1,24 +1,19 @@
 {
-  "type": "minecraft:crafting_shaped",
-  "pattern": [
-    "RMR",
-    "MPM",
-    "RMR"
-  ],
-  "key": {
-    "R": {
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
       "type": "forge:ore_dict",
       "ore": "dustRedstone"
     },
-    "M": {
+    {
       "type": "forge:ore_dict",
       "ore": "dustMagic"
     },
-    "P": {
+    {
       "type": "forge:ore_dict",
       "ore": "gemPureHarmoniumCrystal"
     }
-  },
+  ],
   "result": {
     "item": "kanake:mana_gem"
   }

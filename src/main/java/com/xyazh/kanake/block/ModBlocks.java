@@ -16,6 +16,7 @@ import com.xyazh.kanake.block.blocks.inscriber.BlockManaInscriber;
 import com.xyazh.kanake.block.blocks.shaper.BlockManaShaper;
 import com.xyazh.kanake.block.blocks.plantaccelerator.BlockPlantAccelerator;
 import com.xyazh.kanake.block.blocks.praisealtar.BlockPraiseAltar;
+import com.xyazh.kanake.block.blocks.sifter.BlockSandSifter;
 import com.xyazh.kanake.block.blocks.manastove.BlockManaStove;
 import com.xyazh.kanake.block.blocks.machineframe.BlockMachineFrame;
 import com.xyazh.kanake.block.blocks.solarmana.BlockSolarManaFurnace;
@@ -140,6 +141,9 @@ public class ModBlocks {
 
 
 	public static final Block PLANT_ACCELERATOR = new BlockPlantAccelerator("plant_accelerator", Material.ROCK)
+			.setCreativeTab(ModCreativeTab.KNK_MACHINES);
+
+	public static final Block SAND_SIFTER = new BlockSandSifter("sand_sifter", Material.ROCK)
 			.setCreativeTab(ModCreativeTab.KNK_MACHINES);
 
 	public static final Block PURE_HANA = new BlockPureHana("pure_hana")

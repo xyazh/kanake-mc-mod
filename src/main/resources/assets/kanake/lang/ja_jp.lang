@@ -181,3 +181,14 @@ jei.kanake.praise_altar.formula=ウェイト = 基本 + Σ(内部値 × 必要�
 jei.kanake.world_craft=祭壇コアの地面合成
 jei.kanake.world_craft.drop=コアと必要な構造ブロックを同じ場所に落としてください
 
+
+
+tile.sand_sifter.name=砂淘ぎ器
+tile.sand_sifter.desc=上に水がある間、10 秒ごとに砂を淘ぎます。
+tile.sand_sifter.desc.1=各項目を個別に抽選し、複数の産物が同時に出ることがあります。
+tile.sand_sifter.desc.2=産物は隣接する容器に入ります。
+tile.sand_sifter.desc.3=隣接する容器がない場合は動作しません。
+jei.kanake.sand_sifter=砂淘ぎ器
+jei.kanake.sand_sifter.chance=出現確率：%s%%
+jei.kanake.sand_sifter.water=上に水が必要
+jei.kanake.sand_sifter.container=隣接する容器が必要

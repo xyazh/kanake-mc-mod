@@ -19,6 +19,9 @@ import java.util.List;
 public final class ManaRefineryRecipes {
     public static final String QUARTZ_TO_HARMONIUM =
             "<ore:gemQuartz>*4.0|<kanake:harmonium_crystal>*1.0|200";
+    /** Four sand produce one nether quartz. */
+    public static final String SAND_TO_QUARTZ =
+            "<minecraft:sand>*4.0|<minecraft:quartz>*1.0|100";
     /** Pollution salt is refined into two magic dust. */
     public static final String POLLUTION_TO_MAGIC_DUST =
             "<kanake:pollute_salt>*1.0|<kanake:dust_magic>*2.0|100";
@@ -39,6 +42,7 @@ public final class ManaRefineryRecipes {
     private static final String[] BASE_RECIPE_LINES = {
             // Harmonium crystal conversion.
             "<kanake:harmonium_crystal>*2.0|<kanake:harmonium_crystal_pure>*1.0|200",
+            SAND_TO_QUARTZ,
             QUARTZ_TO_HARMONIUM,
             POLLUTION_TO_MAGIC_DUST,
             POLLUTE_SALT_ORE_TO_SALT,

@@ -16,6 +16,9 @@ import com.xyazh.kanake.recipes.refinery.ManaRefineryRecipeManager;
 import com.xyazh.kanake.recipes.shaper.ShaperRecipe;
 import com.xyazh.kanake.recipes.shaper.ShaperRecipeManager;
 import com.xyazh.kanake.recipes.shaper.ShaperRecipes;
+import com.xyazh.kanake.recipes.sifter.SifterRecipe;
+import com.xyazh.kanake.recipes.sifter.SifterRecipeManager;
+import com.xyazh.kanake.recipes.sifter.SifterRecipes;
 import com.xyazh.kanake.recipes.worldcraft.WorldCraftRecipe;
 import com.xyazh.kanake.recipes.worldcraft.WorldCraftRecipes;
 import mezz.jei.api.IModPlugin;
@@ -41,6 +44,7 @@ public class KanakeJeiPlugin implements IModPlugin {
                 new ManaRefineryRecipeCategory(registration.getJeiHelpers().getGuiHelper()),
                 new InscriberRecipeCategory(registration.getJeiHelpers().getGuiHelper()),
                 new ShaperRecipeCategory(registration.getJeiHelpers().getGuiHelper()),
+                new SifterRecipeCategory(registration.getJeiHelpers().getGuiHelper()),
                 new PraiseAltarDetailCategory(registration.getJeiHelpers().getGuiHelper()),
                 new WorldCraftRecipeCategory(registration.getJeiHelpers().getGuiHelper()));
     }
@@ -97,6 +101,17 @@ public class KanakeJeiPlugin implements IModPlugin {
         registry.addRecipes(shaperRecipes, ShaperRecipeCategory.UID);
         registry.addRecipeCatalyst(new ItemStack(ModBlocks.MANA_SHAPER),
                 ShaperRecipeCategory.UID);
+
+        if (SifterRecipeManager.size() == 0) {
+            SifterRecipes.reload();
+        }
+        List<SifterRecipeWrapper> sifterRecipes = new ArrayList<>();
+        for (SifterRecipe recipe : SifterRecipeManager.getRecipes()) {
+            sifterRecipes.add(new SifterRecipeWrapper(recipe));
+        }
+        registry.addRecipes(sifterRecipes, SifterRecipeCategory.UID);
+        registry.addRecipeCatalyst(new ItemStack(ModBlocks.SAND_SIFTER),
+                SifterRecipeCategory.UID);
 
         if (PraiseAltarRecipeManager.size() == 0) {
             PraiseAltarRecipes.reload();

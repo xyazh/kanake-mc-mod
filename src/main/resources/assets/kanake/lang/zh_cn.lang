@@ -441,3 +441,14 @@ jei.kanake.praise_altar.formula=权重 = 基础权重 + Σ(内部值 × 所需�
 jei.kanake.world_craft=落地世界合成
 jei.kanake.world_craft.drop=将核心与所需结构方块丢在同一位置
 
+
+
+tile.sand_sifter.name=淘沙器
+tile.sand_sifter.desc=上方有水时，每 10 秒淘洗一次。
+tile.sand_sifter.desc.1=每次独立判定，可同时出现多个产物。
+tile.sand_sifter.desc.2=产物会自动进入相邻容器。
+tile.sand_sifter.desc.3=没有相邻容器时不会工作。
+jei.kanake.sand_sifter=淘沙器
+jei.kanake.sand_sifter.chance=出现概率：%s%%
+jei.kanake.sand_sifter.water=需要上方有水
+jei.kanake.sand_sifter.container=需要相邻容器

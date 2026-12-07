@@ -7,6 +7,7 @@ import com.xyazh.kanake.recipes.praisealtar.PraiseAltarRecipes;
 import com.xyazh.kanake.recipes.inscriber.InscriberRecipes;
 import com.xyazh.kanake.recipes.refinery.ManaRefineryRecipes;
 import com.xyazh.kanake.recipes.shaper.ShaperRecipes;
+import com.xyazh.kanake.recipes.sifter.SifterRecipes;
 import net.minecraftforge.common.config.ConfigCategory;
 import net.minecraftforge.common.config.Configuration;
 import net.minecraftforge.common.config.Property;
@@ -82,6 +83,13 @@ public class ConfigLoader
      * {@code <mold>*breakChance|<input>*count,<input>*count|<product>*count|energy}.
      */
     public static String[] shaperRecipeLines = ShaperRecipes.DEFAULT_RECIPE_LINES;
+
+    /**
+     * Sand sifter product table. Format:
+     * {@code <product>|chance}. The product may carry a metadata suffix:
+     * {@code <minecraft:dye:4>|0.005}. Each line is rolled independently.
+     */
+    public static String[] sifterRecipeLines = SifterRecipes.DEFAULT_RECIPE_LINES;
 
     // ------------------------------------------------------------------
     // Mana connectors
@@ -324,6 +332,15 @@ public class ConfigLoader
         shaperRecipeLines = OreDictMigration.replaceLegacyNames(shaperRecipeLines);
         shaperRecipeLines = ShaperRecipes.migrateLegacyLines(shaperRecipeLines);
         saveStringList(config, "mana_shaper", "recipes", shaperRecipeLines);
+        sifterRecipeLines = config.getStringList("recipes", "sand_sifter",
+                SifterRecipes.DEFAULT_RECIPE_LINES,
+                "Sand sifter products. Format: <product>|chance. "
+                        + "The product may carry a metadata suffix, for example "
+                        + "<minecraft:dye:4>|0.005. Each line is rolled independently "
+                        + "every 10 seconds; multiple products can appear at once. "
+                        + "This list is authoritative: add, edit or delete lines to "
+                        + "change the table. Changes take effect after restarting.");
+        saveStringList(config, "sand_sifter", "recipes", sifterRecipeLines);
         praiseAltarRecipeLines = config.getStringList("recipes", "praise_altar",
                 PraiseAltarRecipes.DEFAULT_RECIPE_LINES,
                 "Praise altar summoning recipes. Format: "
@@ -366,6 +383,7 @@ public class ConfigLoader
                 + ", manaRefineryRecipes=" + manaRefineryRecipeLines.length
                 + ", manaInscriberRecipes=" + manaInscriberRecipeLines.length
                 + ", shaperRecipes=" + shaperRecipeLines.length
+                + ", sifterRecipes=" + sifterRecipeLines.length
                 + ", monoRecipes=" + monoRecipeLines.length
                 + ", manaConnectorTiers=" + manaConnectorTier1MaxConnections
                 + "/" + manaConnectorTier2MaxConnections

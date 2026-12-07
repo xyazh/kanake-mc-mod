@@ -340,3 +340,14 @@ jei.kanake.praise_altar.formula=Weight = base + Σ(internal × required)
 jei.kanake.world_craft=Altar Core World Crafting
 jei.kanake.world_craft.drop=Drop the core and all required structure blocks at the same spot
 
+
+
+tile.sand_sifter.name=Sand Sifter
+tile.sand_sifter.desc=Works while water is directly above it.
+tile.sand_sifter.desc.1=Rolls independently every 10 seconds; multiple products can appear at once.
+tile.sand_sifter.desc.2=Products are inserted into adjacent containers.
+tile.sand_sifter.desc.3=Does not work without an adjacent container.
+jei.kanake.sand_sifter=Sand Sifter
+jei.kanake.sand_sifter.chance=Chance: %s%%
+jei.kanake.sand_sifter.water=Requires water above
+jei.kanake.sand_sifter.container=Requires an adjacent container
