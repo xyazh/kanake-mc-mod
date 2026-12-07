@@ -102,4 +102,9 @@ public class PlayerUtil {
             return itemStack;
         }
     }
+
+    public static boolean isMainHandItem(EntityPlayer player,Item item){
+        ItemStack stack = player.getHeldItem(EnumHand.MAIN_HAND);
+        return stack.getItem() == item;
+    }
 }

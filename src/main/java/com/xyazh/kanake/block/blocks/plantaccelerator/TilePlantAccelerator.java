@@ -1,9 +1,11 @@
 package com.xyazh.kanake.block.blocks.plantaccelerator;
 
+import com.xyazh.kanake.block.blocks.BlockCropsBase;
 import com.xyazh.kanake.block.blocks.TileManaStorageBase;
 import com.xyazh.kanake.common.ConfigLoader;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockCrops;
+import net.minecraft.block.BlockNetherWart;
 import net.minecraft.block.IGrowable;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.item.EntityItem;
@@ -15,6 +17,7 @@ import net.minecraft.network.play.server.SPacketUpdateTileEntity;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.math.BlockPos;
+import net.minecraftforge.common.ForgeHooks;
 import net.minecraftforge.items.CapabilityItemHandler;
 import net.minecraftforge.items.IItemHandler;
 import net.minecraftforge.items.ItemHandlerHelper;
@@ -37,9 +40,11 @@ import java.util.List;
  */
 public class TilePlantAccelerator extends TileManaStorageBase {
     public static final double MAX_MANA = 200.0D;
-    /** 10 seconds at 20 TPS. */
+    /**
+     * 10 seconds at 20 TPS.
+     */
     public static final int GROWTH_INTERVAL = 20;
-    public static final double MANA_PER_TICK = 5.0D;
+    public static final double MANA_PER_TICK = 2.0D;
 
     private boolean working = false;
     private int growthTimer = GROWTH_INTERVAL;
@@ -85,11 +90,12 @@ public class TilePlantAccelerator extends TileManaStorageBase {
         BlockPos cropPos = this.pos.up();
         IBlockState cropState = this.world.getBlockState(cropPos);
         Block cropBlock = cropState.getBlock();
-        if (!(cropBlock instanceof IGrowable)) {
+        // BlockNetherWart is not an IGrowable in 1.12.2; handle its AGE
+        // property explicitly below.
+        boolean netherWart = cropBlock instanceof BlockNetherWart;
+        if (!netherWart && !(cropBlock instanceof IGrowable)) {
             return;
         }
-
-        IGrowable growable = (IGrowable) cropBlock;
         double manaCost = manaPerTick();
         if (this.manaStored < manaCost) {
             return;
@@ -99,7 +105,6 @@ public class TilePlantAccelerator extends TileManaStorageBase {
             return;
         }
         this.working = true;
-
         if (this.isMature(cropBlock, cropState, cropPos)) {
             this.harvest(cropPos, cropState);
             return;
@@ -110,19 +115,27 @@ public class TilePlantAccelerator extends TileManaStorageBase {
                 return;
             }
         }
+        if (netherWart) {
+            this.growNetherWart(cropPos, cropState);
+            this.growthTimer = GROWTH_INTERVAL;
+            this.markDirty();
+            this.setShouldSync();
+            return;
+        }
+        IGrowable growable = (IGrowable) cropBlock;
         if (!growable.canGrow(this.world, cropPos, cropState, false)) {
             return;
         }
-
-        // Let the crop perform its normal growth/light/random checks instead
-        // of bypassing them with IGrowable.grow().
-        cropBlock.updateTick(this.world, cropPos, cropState, this.world.rand);
+        growable.grow(this.world, this.world.rand, cropPos, cropState);
         this.growthTimer = GROWTH_INTERVAL;
         this.markDirty();
         this.setShouldSync();
     }
 
     private boolean isMature(Block cropBlock, IBlockState cropState, BlockPos cropPos) {
+        if (cropBlock instanceof BlockNetherWart) {
+            return cropState.getValue(BlockNetherWart.AGE).intValue() >= 3;
+        }
         if (cropBlock instanceof BlockCrops) {
             return ((BlockCrops) cropBlock).isMaxAge(cropState);
         }
@@ -131,6 +144,21 @@ public class TilePlantAccelerator extends TileManaStorageBase {
                     this.world, cropPos, cropState, false);
         }
         return false;
+    }
+
+    private void growNetherWart(BlockPos cropPos, IBlockState cropState) {
+        int age = cropState.getValue(BlockNetherWart.AGE).intValue();
+        if (age >= 3) {
+            return;
+        }
+        if (!ForgeHooks.onCropsGrowPre(this.world, cropPos, cropState, true)) {
+            return;
+        }
+        IBlockState grown = cropState.withProperty(
+                BlockNetherWart.AGE, Integer.valueOf(age + 1));
+        this.world.setBlockState(cropPos, grown, 2);
+        ForgeHooks.onCropsGrowPost(
+                this.world, cropPos, cropState, this.world.getBlockState(cropPos));
     }
 
     private void harvest(BlockPos cropPos, IBlockState cropState) {
@@ -171,7 +199,7 @@ public class TilePlantAccelerator extends TileManaStorageBase {
             if (tileEntity == null) {
                 continue;
             }
-            for (int i = 0; i < remaining.size();) {
+            for (int i = 0; i < remaining.size(); ) {
                 ItemStack rest = this.insertInto(tileEntity, facing, remaining.get(i));
                 if (rest.isEmpty()) {
                     remaining.remove(i);

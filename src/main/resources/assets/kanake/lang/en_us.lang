@@ -306,6 +306,10 @@ jei.kanake.mana_shaper.break_chance=Mold break chance: %d%%
 tile.machine_frame.name=Machine Frame
 tile.machine_frame.desc=An empty chassis made from the shared machine base, pillars, and glass panels.
 item.mana_circuit.name=Mana Circuit
+item.mana_ring_holy.name=Divine Mana Ring
+item.mana_ring_ultimate.name=Ultimate Mana Ring
+item.mana_ring_regen_low.name=Low-grade Mana Regeneration Ring
+item.mana_ring_regen_mid.name=Mid-grade Mana Regeneration Ring
 item.gold_plate.name=Gold Plate
 
 tile.harmonium_crystal_block.name=Harmonium Crystal Block

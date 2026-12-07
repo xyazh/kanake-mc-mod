@@ -21,13 +21,11 @@ import net.minecraftforge.common.util.EnumHelper;
 import javax.annotation.Nonnull;
 import java.util.Random;
 
-public class BlockCropsBase extends BlockCrops  implements IHasModel
-{
+public class BlockCropsBase extends BlockCrops implements IHasModel {
     public ItemBlockBase itemBlockBase;
-    protected static final AxisAlignedBB[] CROPS_AABB = new AxisAlignedBB[] {new AxisAlignedBB(0.0D, 0.0D, 0.0D, 1.0D, 0.125D, 1.0D), new AxisAlignedBB(0.0D, 0.0D, 0.0D, 1.0D, 0.25D, 1.0D), new AxisAlignedBB(0.0D, 0.0D, 0.0D, 1.0D, 0.375D, 1.0D), new AxisAlignedBB(0.0D, 0.0D, 0.0D, 1.0D, 0.5D, 1.0D), new AxisAlignedBB(0.0D, 0.0D, 0.0D, 1.0D, 0.625D, 1.0D), new AxisAlignedBB(0.0D, 0.0D, 0.0D, 1.0D, 0.75D, 1.0D), new AxisAlignedBB(0.0D, 0.0D, 0.0D, 1.0D, 0.875D, 1.0D), new AxisAlignedBB(0.0D, 0.0D, 0.0D, 1.0D, 1.0D, 1.0D)};
+    protected static final AxisAlignedBB[] CROPS_AABB = new AxisAlignedBB[]{new AxisAlignedBB(0.0D, 0.0D, 0.0D, 1.0D, 0.125D, 1.0D), new AxisAlignedBB(0.0D, 0.0D, 0.0D, 1.0D, 0.25D, 1.0D), new AxisAlignedBB(0.0D, 0.0D, 0.0D, 1.0D, 0.375D, 1.0D), new AxisAlignedBB(0.0D, 0.0D, 0.0D, 1.0D, 0.5D, 1.0D), new AxisAlignedBB(0.0D, 0.0D, 0.0D, 1.0D, 0.625D, 1.0D), new AxisAlignedBB(0.0D, 0.0D, 0.0D, 1.0D, 0.75D, 1.0D), new AxisAlignedBB(0.0D, 0.0D, 0.0D, 1.0D, 0.875D, 1.0D), new AxisAlignedBB(0.0D, 0.0D, 0.0D, 1.0D, 1.0D, 1.0D)};
 
-    public BlockCropsBase(String name)
-    {
+    public BlockCropsBase(String name) {
         super();
         setUnlocalizedName(name);
         setRegistryName(name);
@@ -41,50 +39,46 @@ public class BlockCropsBase extends BlockCrops  implements IHasModel
 
     @Nonnull
     @Override
-    public AxisAlignedBB getBoundingBox(IBlockState state, @Nonnull IBlockAccess source, @Nonnull BlockPos pos)
-    {
+    public AxisAlignedBB getBoundingBox(IBlockState state, @Nonnull IBlockAccess source, @Nonnull BlockPos pos) {
         return CROPS_AABB[state.getValue(this.getAgeProperty())];
     }
 
-    public ItemBlockBase getItemBlockBase(){
+    protected ItemBlockBase getItemBlockBase() {
         return new ItemBlockBase(this);
     }
 
-    public BlockCropsBase setOreDict(String[] oreDictName){
+    public BlockCropsBase setOreDict(String[] oreDictName) {
         this.itemBlockBase.setOreDict(oreDictName);
         return this;
     }
 
     @Nonnull
     @Override
-    public Item getItemDropped(@Nonnull IBlockState state, @Nonnull Random rand, int fortune)
-    {
+    public Item getItemDropped(@Nonnull IBlockState state, @Nonnull Random rand, int fortune) {
         return super.getItemDropped(state, rand, fortune);
     }
 
-    public void reGrow(World worldIn, BlockPos pos, IBlockState state){
-        worldIn.setBlockState(pos,state.getBlock().getDefaultState());
+    public void reGrow(World worldIn, BlockPos pos, IBlockState state) {
+        worldIn.setBlockState(pos, state.getBlock().getDefaultState());
     }
 
     @Nonnull
-    protected Item getSeed(){
+    protected Item getSeed() {
         return Items.AIR;
     }
 
     @Nonnull
-    protected Item getCrop(){
+    protected Item getCrop() {
         return Items.AIR;
     }
 
     @Override
-    protected boolean canSustainBush(IBlockState state)
-    {
+    protected boolean canSustainBush(IBlockState state) {
         return state.getBlock() == Blocks.FARMLAND;
     }
 
     @Override
-    public boolean canUseBonemeal(@Nonnull World worldIn, @Nonnull Random rand, @Nonnull BlockPos pos, @Nonnull IBlockState state)
-    {
+    public boolean canUseBonemeal(@Nonnull World worldIn, @Nonnull Random rand, @Nonnull BlockPos pos, @Nonnull IBlockState state) {
         return true;
     }
 
@@ -95,8 +89,7 @@ public class BlockCropsBase extends BlockCrops  implements IHasModel
     }
 
     @Override
-    protected int getBonemealAgeIncrease(World worldIn)
-    {
+    protected int getBonemealAgeIncrease(World worldIn) {
         return MathHelper.getInt(worldIn.rand, 2, 5);
     }
 
@@ -104,4 +97,39 @@ public class BlockCropsBase extends BlockCrops  implements IHasModel
     public void registerModels() {
         Kanake.proxy.registerItemRenderer(Item.getItemFromBlock(this), 0, "inventory");
     }
+
+    public boolean useMinecraftEvent(){
+        return true;
+    }
+
+    public void updateTick(World worldIn, BlockPos pos, IBlockState state, Random rand) {
+        this.checkAndDropBlock(worldIn, pos, state);
+        if (!worldIn.isAreaLoaded(pos, 1))
+            return;
+        if (worldIn.getLightFromNeighbors(pos.up()) >= 9) {
+            int i = this.getAge(state);
+            if (i < this.getMaxAge()) {
+                float f = getGrowthChance(this, worldIn, pos);
+                if (this.useMinecraftEvent()){
+                    if (net.minecraftforge.common.ForgeHooks.onCropsGrowPre(worldIn, pos, state, rand.nextInt((int) (25.0F / f) + 1) == 0)) {
+                        worldIn.setBlockState(pos, this.withAge(i + 1), 2);
+                        net.minecraftforge.common.ForgeHooks.onCropsGrowPost(worldIn, pos, state, worldIn.getBlockState(pos));
+                    }
+                }else {
+                    worldIn.setBlockState(pos, this.withAge(i + 1), 2);
+                }
+            }
+        }
+    }
+
+    public void grow(World worldIn, BlockPos pos, IBlockState state) {
+        int i = this.getAge(state) + this.getBonemealAgeIncrease(worldIn);
+        int j = this.getMaxAge();
+        if (i > j) {
+            i = j;
+        }
+        worldIn.setBlockState(pos, this.withAge(i), 2);
+    }
 }
+
+

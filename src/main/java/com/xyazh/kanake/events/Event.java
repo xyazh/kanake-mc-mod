@@ -1,6 +1,7 @@
 package com.xyazh.kanake.events;
 
 import com.xyazh.kanake.Kanake;
+import com.xyazh.kanake.block.blocks.BlockPureHana;
 import com.xyazh.kanake.block.blocks.clean.TileClean;
 import com.xyazh.kanake.block.blocks.rail.WSRailPoweredBase;
 import com.xyazh.kanake.damage.CleanDamage;
@@ -31,6 +32,7 @@ import net.minecraftforge.event.world.BlockEvent;
 
 import net.minecraftforge.event.entity.living.*;
 import net.minecraftforge.event.entity.minecart.MinecartUpdateEvent;
+import net.minecraftforge.event.entity.player.BonemealEvent;
 import net.minecraftforge.event.world.ExplosionEvent;
 import net.minecraftforge.event.world.GetCollisionBoxesEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -108,6 +110,18 @@ public class Event {
         if (event.getSource() instanceof CleanDamage) {
             event.setCanceled(false);
             event.setAmount(TileClean.DAMAGE);
+        }
+    }
+
+    /**
+     * PureHana already returns false from canUseBonemeal, but vanilla still
+     * consumes the bone meal after that check. Cancel BonemealEvent so the
+     * item is not consumed and no mod gets a chance to grow the crop.
+     */
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public static void onPureHanaBonemeal(BonemealEvent event) {
+        if (event.getBlock().getBlock() instanceof BlockPureHana) {
+            event.setCanceled(true);
         }
     }
 

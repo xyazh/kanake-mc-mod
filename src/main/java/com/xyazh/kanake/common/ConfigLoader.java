@@ -110,7 +110,7 @@ public class ConfigLoader
     public static double shaperMaxMana = 2000.0D;
     public static double shaperManaPerSecond = 20.0D;
     public static double plantAcceleratorMaxMana = 200.0D;
-    public static double plantAcceleratorManaPerTick = 5.0D;
+    public static double plantAcceleratorManaPerTick = 2.0D;
     public static double monoCoreMaxMana = 2000.0D;
     public static double monoCoreManaPerTick = 1.0D;
     public static double converterMaxMana = 2000.0D;
@@ -235,7 +235,7 @@ public class ConfigLoader
                 "Magic shaper mana consumed per second while running.").getDouble());
         plantAcceleratorMaxMana = positive(config.get("mana_machines", "plantAcceleratorMaxMana", 200.0D,
                 "Plant accelerator internal buffer capacity.").getDouble());
-        plantAcceleratorManaPerTick = positive(config.get("mana_machines", "plantAcceleratorManaPerTick", 5.0D,
+        plantAcceleratorManaPerTick = positive(config.get("mana_machines", "plantAcceleratorManaPerTick", 2.0D,
                 "Plant accelerator mana consumed per tick while growing crops.").getDouble());
         monoCoreMaxMana = positive(config.get("mana_machines", "monoCoreMaxMana", 2000.0D,
                 "Pedestal core internal buffer capacity.").getDouble());

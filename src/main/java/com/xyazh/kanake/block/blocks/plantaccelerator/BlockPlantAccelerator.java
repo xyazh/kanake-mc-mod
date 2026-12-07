@@ -84,7 +84,11 @@ public class BlockPlantAccelerator extends BlockBase implements ITileEntityProvi
         if (direction == EnumFacing.UP) {
             EnumPlantType type = plantable.getPlantType(
                     world, pos.offset(direction));
-            if (type == EnumPlantType.Crop || type == EnumPlantType.Plains) {
+            // Crop / Plains cover normal crops and flowers. Nether is used by
+            // nether wart (ItemSeeds and BlockBush both ask the soil block via
+            // canSustainPlant in 1.12.2).
+            if (type == EnumPlantType.Crop || type == EnumPlantType.Plains
+                    || type == EnumPlantType.Nether) {
                 return true;
             }
         }

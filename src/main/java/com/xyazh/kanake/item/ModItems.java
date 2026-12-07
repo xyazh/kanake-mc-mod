@@ -4,6 +4,8 @@ package com.xyazh.kanake.item;
 import com.xyazh.kanake.init.ModCreativeTab;
 import com.xyazh.kanake.item.axe.ItemHarmoniumCrystalAxe;
 import com.xyazh.kanake.item.bauble.ItemFlyNecklace;
+import com.xyazh.kanake.item.bauble.ItemManaCapacityRing;
+import com.xyazh.kanake.item.bauble.ItemManaRegenRing;
 import com.xyazh.kanake.item.bauble.ItemManaRingHigh;
 import com.xyazh.kanake.item.bauble.ItemManaRingLow;
 import com.xyazh.kanake.item.hoe.ItemHarmoniumCrystalHoe;
@@ -195,6 +197,14 @@ public class ModItems {
     public static final Item MANA_RING_LOW = new ItemManaRingLow("mana_ring_low")
             .setCreativeTab(ModCreativeTab.KNK_ITEMS);
     public static final Item MANA_RING_HIGH = new ItemManaRingHigh("mana_ring_high")
+            .setCreativeTab(ModCreativeTab.KNK_ITEMS);
+    public static final Item MANA_RING_HOLY = new ItemManaCapacityRing("mana_ring_holy", 1200)
+            .setCreativeTab(ModCreativeTab.KNK_ITEMS);
+    public static final Item MANA_RING_ULTIMATE = new ItemManaCapacityRing("mana_ring_ultimate", 8000)
+            .setCreativeTab(ModCreativeTab.KNK_ITEMS);
+    public static final Item MANA_RING_REGEN_LOW = new ItemManaRegenRing("mana_ring_regen_low", 1)
+            .setCreativeTab(ModCreativeTab.KNK_ITEMS);
+    public static final Item MANA_RING_REGEN_MID = new ItemManaRegenRing("mana_ring_regen_mid", 2)
             .setCreativeTab(ModCreativeTab.KNK_ITEMS);
     public static final Item FLY_NECKLACE = new ItemFlyNecklace("fly_necklace")
             .setCreativeTab(ModCreativeTab.KNK_ITEMS);
