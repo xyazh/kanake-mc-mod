@@ -72,6 +72,24 @@ public class ManaData {
         return n-real;
     }
 
+    /**
+     * Keeps current mana within the (possibly reduced) maximum after a
+     * capacity ring is removed. Only the server writes and syncs the value.
+     */
+    public static void clampToMax(EntityPlayer player){
+        if(player == null || player.world == null || player.world.isRemote){
+            return;
+        }
+        double max = getMax(player);
+        if(get(player) > max){
+            if(player instanceof EntityPlayerMP){
+                setSync((EntityPlayerMP) player,max);
+            }else{
+                set(player,max);
+            }
+        }
+    }
+
     public static double subSync(EntityPlayerMP player,double n){
         double mana = get(player);
         double r = mana - n;

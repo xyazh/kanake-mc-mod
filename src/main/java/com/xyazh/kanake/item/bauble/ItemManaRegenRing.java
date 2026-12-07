@@ -7,16 +7,19 @@ import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
 
 /**
- * Ring that restores a fixed amount of mana once per second while worn.
+ * Ring that restores a fixed amount of mana every five seconds while worn.
  * Baubles calls {@link #onWornTick(ItemStack, EntityLivingBase)} every tick;
  * only the server is allowed to change mana, so the HUD stays authoritative.
  */
 public class ItemManaRegenRing extends ItemBaubleBase {
-    private final double manaPerSecond;
+    /** Five seconds at 20 TPS. */
+    public static final int RESTORE_INTERVAL = 100;
 
-    public ItemManaRegenRing(String name, double manaPerSecond) {
+    private final double manaPerRestore;
+
+    public ItemManaRegenRing(String name, double manaPerRestore) {
         super(name);
-        this.manaPerSecond = manaPerSecond;
+        this.manaPerRestore = manaPerRestore;
     }
 
     @Override
@@ -29,7 +32,7 @@ public class ItemManaRegenRing extends ItemBaubleBase {
         }
 
         EntityPlayer entityPlayer = (EntityPlayer) player;
-        if (entityPlayer.ticksExisted % 20 != 0) {
+        if (entityPlayer.ticksExisted % RESTORE_INTERVAL != 0) {
             return;
         }
         if (ManaData.isFull(entityPlayer)) {
@@ -37,9 +40,9 @@ public class ItemManaRegenRing extends ItemBaubleBase {
         }
 
         if (entityPlayer instanceof EntityPlayerMP) {
-            ManaData.addSync((EntityPlayerMP) entityPlayer, this.manaPerSecond);
+            ManaData.addSync((EntityPlayerMP) entityPlayer, this.manaPerRestore);
         } else {
-            ManaData.add(entityPlayer, this.manaPerSecond);
+            ManaData.add(entityPlayer, this.manaPerRestore);
         }
     }
 }

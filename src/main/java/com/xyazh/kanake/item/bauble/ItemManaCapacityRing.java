@@ -7,7 +7,6 @@ import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.ai.attributes.AttributeModifier;
 import net.minecraft.entity.ai.attributes.IAttributeInstance;
 import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
 import net.minecraftforge.common.util.Constants;
 import net.minecraftforge.fml.relauncher.Side;
@@ -72,15 +71,7 @@ public class ItemManaCapacityRing extends ItemBaubleBase {
         // Removing a large capacity bonus can leave the current mana above the
         // new maximum. Clamp it on the server and sync the HUD value.
         if (!player.world.isRemote && player instanceof EntityPlayer) {
-            EntityPlayer entityPlayer = (EntityPlayer) player;
-            double max = ManaData.getMax(entityPlayer);
-            if (ManaData.get(entityPlayer) > max) {
-                if (entityPlayer instanceof EntityPlayerMP) {
-                    ManaData.setSync((EntityPlayerMP) entityPlayer, max);
-                } else {
-                    ManaData.set(entityPlayer, max);
-                }
-            }
+            ManaData.clampToMax((EntityPlayer) player);
         }
         super.onUnequipped(itemstack, player);
     }

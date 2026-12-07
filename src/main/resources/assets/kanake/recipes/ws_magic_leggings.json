@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "XXX",
+    "X X",
+    "X X"
+  ],
+  "key": {
+    "X": {
+      "item": "kanake:ws_magic_ingot"
+    }
+  },
+  "result": {
+    "item": "kanake:ws_magic_leggings"
+  }
+}

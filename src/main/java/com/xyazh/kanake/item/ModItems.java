@@ -2,8 +2,10 @@ package com.xyazh.kanake.item;
 
 
 import com.xyazh.kanake.init.ModCreativeTab;
+import com.xyazh.kanake.item.armor.ItemSetArmor;
 import com.xyazh.kanake.item.axe.ItemHarmoniumCrystalAxe;
 import com.xyazh.kanake.item.bauble.ItemFlyNecklace;
+import com.xyazh.kanake.item.bauble.ItemGuardBelt;
 import com.xyazh.kanake.item.bauble.ItemManaCapacityRing;
 import com.xyazh.kanake.item.bauble.ItemManaRegenRing;
 import com.xyazh.kanake.item.bauble.ItemManaRingHigh;
@@ -18,6 +20,7 @@ import com.xyazh.kanake.item.swords.ItemHarmoniumCrystalSword;
 import com.xyazh.kanake.item.wsitem.ItemWSMagicSword;
 import com.xyazh.kanake.item.wsitem.ItemWSSword;
 import com.xyazh.kanake.magic.Magic;
+import net.minecraft.inventory.EntityEquipmentSlot;
 import net.minecraft.item.Item;
 
 import java.util.ArrayList;
@@ -196,16 +199,70 @@ public class ModItems {
             .setCreativeTab(ModCreativeTab.KNK_ITEMS);
     public static final Item MANA_RING_LOW = new ItemManaRingLow("mana_ring_low")
             .setCreativeTab(ModCreativeTab.KNK_ITEMS);
+    public static final Item MANA_RING_MID = new ItemManaCapacityRing("mana_ring_mid", 512)
+            .setCreativeTab(ModCreativeTab.KNK_ITEMS);
     public static final Item MANA_RING_HIGH = new ItemManaRingHigh("mana_ring_high")
             .setCreativeTab(ModCreativeTab.KNK_ITEMS);
-    public static final Item MANA_RING_HOLY = new ItemManaCapacityRing("mana_ring_holy", 1200)
+    public static final Item MANA_RING_SUPER = new ItemManaCapacityRing("mana_ring_super", 2048)
             .setCreativeTab(ModCreativeTab.KNK_ITEMS);
-    public static final Item MANA_RING_ULTIMATE = new ItemManaCapacityRing("mana_ring_ultimate", 8000)
+    public static final Item MANA_RING_HOLY = new ItemManaCapacityRing("mana_ring_holy", 4096)
             .setCreativeTab(ModCreativeTab.KNK_ITEMS);
-    public static final Item MANA_RING_REGEN_LOW = new ItemManaRegenRing("mana_ring_regen_low", 1)
+    public static final Item MANA_RING_ULTIMATE = new ItemManaCapacityRing("mana_ring_ultimate", 8192)
             .setCreativeTab(ModCreativeTab.KNK_ITEMS);
-    public static final Item MANA_RING_REGEN_MID = new ItemManaRegenRing("mana_ring_regen_mid", 2)
+    public static final Item MANA_RING_REGEN_LOW = new ItemManaRegenRing("mana_ring_regen_low", 4)
             .setCreativeTab(ModCreativeTab.KNK_ITEMS);
+    public static final Item MANA_RING_REGEN_MID = new ItemManaRegenRing("mana_ring_regen_mid", 8)
+            .setCreativeTab(ModCreativeTab.KNK_ITEMS);
+    public static final Item MANA_RING_REGEN_HIGH = new ItemManaRegenRing("mana_ring_regen_high", 16)
+            .setCreativeTab(ModCreativeTab.KNK_ITEMS);
+    public static final Item MANA_RING_REGEN_SUPER = new ItemManaRegenRing("mana_ring_regen_super", 32)
+            .setCreativeTab(ModCreativeTab.KNK_ITEMS);
+    public static final Item MANA_RING_REGEN_HOLY = new ItemManaRegenRing("mana_ring_regen_holy", 64)
+            .setCreativeTab(ModCreativeTab.KNK_ITEMS);
+    public static final Item MANA_RING_REGEN_ULTIMATE = new ItemManaRegenRing("mana_ring_regen_ultimate", 128)
+            .setCreativeTab(ModCreativeTab.KNK_ITEMS);
+
+    public static final Item GUARD_BELT_LOW = new ItemGuardBelt("guard_belt_low", 0.30F, 0.70F)
+            .setCreativeTab(ModCreativeTab.KNK_ITEMS);
+    public static final Item GUARD_BELT_MID = new ItemGuardBelt("guard_belt_mid", 0.45F, 0.55F)
+            .setCreativeTab(ModCreativeTab.KNK_ITEMS);
+    public static final Item GUARD_BELT_HIGH = new ItemGuardBelt("guard_belt_high", 0.60F, 0.40F)
+            .setCreativeTab(ModCreativeTab.KNK_ITEMS);
+    public static final Item GUARD_BELT_SUPER = new ItemGuardBelt("guard_belt_super", 0.75F, 0.25F)
+            .setCreativeTab(ModCreativeTab.KNK_ITEMS);
+    public static final Item GUARD_BELT_HOLY = new ItemGuardBelt("guard_belt_holy", 0.85F, 0.13F)
+            .setCreativeTab(ModCreativeTab.KNK_ITEMS);
+    public static final Item GUARD_BELT_ULTIMATE = new ItemGuardBelt("guard_belt_ultimate", 1.00F, 0.00F)
+            .setCreativeTab(ModCreativeTab.KNK_ITEMS);
+
+    // Waste-iron and magic-iron armor. Diamond armor values/toughness come
+    // from ItemArmor.ArmorMaterial.DIAMOND.
+    public static final Item WS_HELMET = new ItemSetArmor("ws_helmet",
+            EntityEquipmentSlot.HEAD, "ws", 0.02F, 0.05F)
+            .setCreativeTab(ModCreativeTab.KNK_ITEMS);
+    public static final Item WS_CHESTPLATE = new ItemSetArmor("ws_chestplate",
+            EntityEquipmentSlot.CHEST, "ws", 0.02F, 0.05F)
+            .setCreativeTab(ModCreativeTab.KNK_ITEMS);
+    public static final Item WS_LEGGINGS = new ItemSetArmor("ws_leggings",
+            EntityEquipmentSlot.LEGS, "ws", 0.02F, 0.05F)
+            .setCreativeTab(ModCreativeTab.KNK_ITEMS);
+    public static final Item WS_BOOTS = new ItemSetArmor("ws_boots",
+            EntityEquipmentSlot.FEET, "ws", 0.02F, 0.05F)
+            .setCreativeTab(ModCreativeTab.KNK_ITEMS);
+
+    public static final Item WS_MAGIC_HELMET = new ItemSetArmor("ws_magic_helmet",
+            EntityEquipmentSlot.HEAD, "ws_magic", 0.04F, 0.10F)
+            .setCreativeTab(ModCreativeTab.KNK_ITEMS);
+    public static final Item WS_MAGIC_CHESTPLATE = new ItemSetArmor("ws_magic_chestplate",
+            EntityEquipmentSlot.CHEST, "ws_magic", 0.04F, 0.10F)
+            .setCreativeTab(ModCreativeTab.KNK_ITEMS);
+    public static final Item WS_MAGIC_LEGGINGS = new ItemSetArmor("ws_magic_leggings",
+            EntityEquipmentSlot.LEGS, "ws_magic", 0.04F, 0.10F)
+            .setCreativeTab(ModCreativeTab.KNK_ITEMS);
+    public static final Item WS_MAGIC_BOOTS = new ItemSetArmor("ws_magic_boots",
+            EntityEquipmentSlot.FEET, "ws_magic", 0.04F, 0.10F)
+            .setCreativeTab(ModCreativeTab.KNK_ITEMS);
+
     public static final Item FLY_NECKLACE = new ItemFlyNecklace("fly_necklace")
             .setCreativeTab(ModCreativeTab.KNK_ITEMS);
     public static final Item MONO_SP = new ItemMonoSP("mono_sp").setCreativeTab(ModCreativeTab.KNK_MACHINES);
